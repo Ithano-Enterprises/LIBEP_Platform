@@ -1,0 +1,636 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LIBEP sync v1 candidate shapes",
+  "description": "Candidate, not joint policy approval. Shape validation is not authorization or persistence. Corrections are recognised but storage is disabled. Calendar validation, UUID relationships, paired GPS, configuration limits, permissions and SQL constraints also apply.",
+  "$defs": {
+    "LedgerId": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+    },
+    "TripStart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "device_id",
+        "recorded_at",
+        "device_clock_skew_ms",
+        "trip_id",
+        "vessel_id",
+        "captain_id",
+        "crew_departed",
+        "departure_at"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/LedgerId"
+        },
+        "device_id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "device_clock_skew_ms": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "trip_id": {
+          "$ref": "#/$defs/LedgerId"
+        },
+        "vessel_id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "captain_id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "crew_departed": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "departure_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "Catch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "device_id",
+        "recorded_at",
+        "device_clock_skew_ms",
+        "species_id",
+        "species_local_name",
+        "quantity",
+        "unit",
+        "hold_code",
+        "note",
+        "trip_id",
+        "vessel_id",
+        "captain_id",
+        "tier",
+        "latitude",
+        "longitude",
+        "gps_accuracy_m",
+        "zone",
+        "season",
+        "water_temp_c",
+        "short_ref"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/LedgerId"
+        },
+        "device_id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "device_clock_skew_ms": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "species_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "species_local_name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "quantity": {
+          "type": "string",
+          "pattern": "^(?=.*[1-9])[0-9]+$"
+        },
+        "unit": {
+          "const": "kg"
+        },
+        "hold_code": {
+          "anyOf": [
+            {
+              "enum": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "trip_id": {
+          "$ref": "#/$defs/LedgerId"
+        },
+        "vessel_id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "captain_id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "tier": {
+          "const": "S"
+        },
+        "latitude": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "longitude": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gps_accuracy_m": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "zone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "season": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "water_temp_c": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "short_ref": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "Correction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "device_id",
+        "recorded_at",
+        "device_clock_skew_ms",
+        "species_id",
+        "species_local_name",
+        "quantity",
+        "unit",
+        "hold_code",
+        "note",
+        "catch_id",
+        "previous_correction_id",
+        "reason"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/LedgerId"
+        },
+        "device_id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "device_clock_skew_ms": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "species_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "species_local_name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "quantity": {
+          "type": "string",
+          "pattern": "^(?=.*[1-9])[0-9]+$"
+        },
+        "unit": {
+          "const": "kg"
+        },
+        "hold_code": {
+          "anyOf": [
+            {
+              "enum": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "catch_id": {
+          "$ref": "#/$defs/LedgerId"
+        },
+        "previous_correction_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LedgerId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "TripClose": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "device_id",
+        "recorded_at",
+        "device_clock_skew_ms",
+        "trip_id",
+        "arrival_at",
+        "crew_returned",
+        "crew_change_reason",
+        "landing_site_id",
+        "distance_km",
+        "catch_ids",
+        "total_quantity",
+        "unit"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/LedgerId"
+        },
+        "device_id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "recorded_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "device_clock_skew_ms": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "trip_id": {
+          "$ref": "#/$defs/LedgerId"
+        },
+        "arrival_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "crew_returned": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "crew_change_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "landing_site_id": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+        },
+        "distance_km": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "catch_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LedgerId"
+          }
+        },
+        "total_quantity": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        },
+        "unit": {
+          "const": "kg"
+        }
+      }
+    },
+    "Record": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "data"
+          ],
+          "properties": {
+            "kind": {
+              "const": "trip_start"
+            },
+            "data": {
+              "$ref": "#/$defs/TripStart"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "data"
+          ],
+          "properties": {
+            "kind": {
+              "const": "catch"
+            },
+            "data": {
+              "$ref": "#/$defs/Catch"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "data"
+          ],
+          "properties": {
+            "kind": {
+              "const": "catch_correction"
+            },
+            "data": {
+              "$ref": "#/$defs/Correction"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "data"
+          ],
+          "properties": {
+            "kind": {
+              "const": "trip_close"
+            },
+            "data": {
+              "$ref": "#/$defs/TripClose"
+            }
+          }
+        }
+      ]
+    },
+    "Request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "records"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": 1
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Record"
+          }
+        }
+      }
+    },
+    "Success": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "results"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": 1
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "status"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/LedgerId"
+              },
+              "status": {
+                "enum": [
+                  "inserted",
+                  "already_present"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "Error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "error"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": 1
+        },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "retryable",
+            "record_id",
+            "field"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "retryable": {
+              "type": "boolean"
+            },
+            "record_id": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/LedgerId"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "field": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "$ref": "#/$defs/Request"
+}

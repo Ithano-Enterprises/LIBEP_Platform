@@ -128,7 +128,13 @@ Deno.test("no success response before the database promise resolves", async () =
   // Yield one turn so the body can be consumed and commit entered.
   await new Promise((resolve) => setTimeout(resolve, 0));
   assert(!completed);
-  finish({ status: 200, body: { contract_version: 1, results: [] } });
+  finish({
+    status: 200,
+    body: {
+      contract_version: 1,
+      results: fixture.records.map(({ data }) => ({ id: data.id, status: "inserted" })),
+    },
+  });
   assert((await response).status === 200);
 });
 Deno.test("unknown commit outcome returns retryable error without leaking internals", async () => {
@@ -188,5 +194,65 @@ Deno.test("configuration fails closed without guessing limits", async () => {
   for (const config of [{}, { LIBEP_SYNC_ENABLED: "true" }, { LIBEP_SYNC_ENABLED: "false" }]) {
     const h = handlerFromEnvironment((name) => (config as Record<string, string>)[name]);
     assert((await h(request())).status === 503);
+  }
+});
+
+Deno.test("malformed or incomplete RPC success cannot acknowledge an atomic batch", async () => {
+  const results = fixture.records.map(({ data }) => ({ id: data.id, status: "inserted" }));
+  const invalid = [
+    null,
+    {},
+    { contract_version: 2, results },
+    { contract_version: 1, results: [] },
+    { contract_version: 1, results: results.slice(1) },
+    { contract_version: 1, results: [...results, results[0]] },
+    { contract_version: 1, results: results.map(() => results[0]) },
+    { contract_version: 1, results: results.map((r) => ({ ...r, status: "queued" })) },
+    { contract_version: 1, results: results.map((r) => ({ ...r, status: ["inserted"] })) },
+    { contract_version: 1, results: results.map((r) => ({ ...r, internal: "secret" })) },
+    { contract_version: 1, results: results.map((r) => ({ ...r, id: user })) },
+    { contract_version: 1, results, error: { code: "secret_database_exception" } },
+  ];
+  for (const body of invalid) {
+    const { handler } = setup({ commit: () => Promise.resolve({ status: 200, body }) });
+    const response = await handler(request());
+    const reply = await response.json();
+    assert(response.status === 503 && reply.error.code === "sync_unavailable");
+    assert(reply.error.retryable === true && !("results" in reply));
+    assert(!JSON.stringify(reply).includes("secret_database_exception"));
+  }
+});
+
+Deno.test("atomic acknowledgements allow canonical UUID case, reordered results and repeated IDs", async () => {
+  const batch = structuredClone(fixture);
+  batch.records[0].data.id = "abcdefab-0000-4000-8000-000000000001".toUpperCase();
+  batch.records[0].data.trip_id = batch.records[0].data.id;
+  // This boundary test uses injected persistence; foreign-key behavior is tested in SQL.
+  batch.records.push(structuredClone(batch.records[0]));
+  const results = batch.records.map(({ data }, i) => ({
+    id: data.id.toLowerCase(),
+    status: i === batch.records.length - 1 ? "already_present" : "inserted",
+  })).reverse();
+  const { handler } = setup({
+    commit: () => Promise.resolve({ status: 200, body: { contract_version: 1, results } }),
+  });
+  assert((await handler(request(batch))).status === 200);
+});
+
+Deno.test("malformed RPC failures become safe retryable errors without leaking payloads", async () => {
+  const error = { code: "scope_denied", retryable: false, record_id: null, field: null };
+  for (
+    const body of [
+      { contract_version: 1, error: { ...error, retryable: true } },
+      { contract_version: 1, error: { ...error, record_id: user } },
+      { contract_version: 1, error: { ...error, code: "SQL secret" } },
+      { contract_version: 1, error, results: [] },
+      { contract_version: 1, error: null },
+    ]
+  ) {
+    const { handler } = setup({ commit: () => Promise.resolve({ status: 403, body }) });
+    const response = await handler(request());
+    assert(response.status === 503);
+    assert((await response.json()).error.code === "sync_unavailable");
   }
 });

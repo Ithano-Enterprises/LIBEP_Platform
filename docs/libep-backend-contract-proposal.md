@@ -1,5 +1,9 @@
 # LIBEP backend contract proposal v0.1
 
+> Historical proposal. For the current candidate, authorization matrix and pending
+> decisions, read [backend contract review](backend-contract-review.md). Publication
+> or merger of this proposal did not approve its unresolved product policies.
+
 Status: PROPOSED, NOT ACCEPTED. Prepared 2026-10-06.
 
 A separate schema specification has not been identified by the backend owner or in the sources listed in the [Phase 1 review](libep-phase-1-contract-review.md). This proposal supplies a concrete replacement candidate; it does not claim that the missing specification never existed. Ryan should confirm the replacement and the team should record an additive decision before implementing it. ADR 0001 remains authoritative.

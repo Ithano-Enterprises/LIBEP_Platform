@@ -93,24 +93,26 @@ links to LIBEP, which links to the Aurora Africa Ventures platform.
 
 ## Status
 
-Backend foundation code and tests are available on this feature branch for
-review: UUID validation, append-only guards, request parsing and conversion
-arithmetic. Application tables, the sync endpoint and reporting views are still
-unimplemented; the app and dashboard remain unstarted in this checkout.
+Verified 2026-11-15: `Develop` contains backend helper migrations and the Expo
+scaffold. Draft PR #44 contains candidate device scope, application ledgers and
+atomic intake for trip starts, catches and closes. It is not merged or enabled.
+Mobile features #31-43 remain unmerged; the plant dashboard is not implemented.
+The team has a separate Supabase project, but its identity/access and deployed
+state have not been verified from this workspace.
 
-Start with the [shared backend handoff](docs/backend-handoff.md) for branch
-availability, reusable components, setup, integration boundaries and next steps.
-See [backend progress explained](docs/backend-progress-explained.md) for a
-beginner-friendly inventory and failure report, and [phase status](docs/phase-status.md)
-for the incomplete work in each phase.
+The current [task register](docs/backend-task-register.md) records ownership,
+evidence, dependencies and completion criteria. Read the
+[contract review packet](docs/backend-contract-review.md),
+[shared handoff](docs/backend-handoff.md) and
+[deployment readiness plan](docs/backend-deployment-readiness.md) before integration.
 
 ## What lives where
 
 | Path | Contents | Owner role | Status |
 |---|---|---|---|
-| `supabase/migrations/` | Postgres schema, one concern per migration | Backend / tech lead | private helpers only; application schema pending |
-| `supabase/functions/` | Edge Functions (Deno/TypeScript). `sync-batch` is the single write path | Backend / tech lead | shared helpers; endpoint pending |
-| `apps/logbook/` | Fisher phone app, React Native (Expo), offline-first | Mobile app developer | not started |
+| `supabase/migrations/` | Postgres schema, one concern per migration | Backend / tech lead | helpers merged; candidate application tables in draft #44 |
+| `supabase/functions/` | Edge Functions (Deno/TypeScript). `sync-batch` is the single write path | Backend / tech lead | helpers merged; disabled sync-batch implementation in draft #44 |
+| `apps/logbook/` | Fisher phone app, React Native (Expo), offline-first | Mobile app developer | scaffold merged; features in open PRs |
 | `apps/plant-dashboard/` | Plant receiving website (minimal slice) | Plant dashboard developer | not started |
 | `infra/` | AWS and local site server, later | Cloud / integration / testing | empty by decision |
 | `docs/` | Roadmap, team, decision records, setup | Project lead | active |

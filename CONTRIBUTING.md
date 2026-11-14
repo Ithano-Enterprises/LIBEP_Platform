@@ -60,16 +60,15 @@ The repo is public, so GitHub enforces branch rulesets on `main` and
 | No force push, no branch deletion | Ruleset | Blocked by GitHub |
 | PR title, branch name, target branch | Ruleset + `pr-checks` workflow | Merge is locked until it passes |
 | Squash only into `Develop`, merge commit only into `main` | Ruleset | Other merge buttons are disabled |
-| Approvals before merge | Ruleset | Currently 0, see below |
+| Approvals before merge | Ruleset | 1; verified 2026-11-15 |
 | Migrations valid and immutable | `db-migrations` workflow | Red check. Does **not** lock the merge |
 | App lint, typecheck, tests | `apps` workflow | Red check. Does **not** lock the merge |
 | Reviewer requested | `assign-reviewers` workflow | Requests review |
 
-Two gaps, both deliberate:
+Current enforcement and remaining gap:
 
-- **Approvals are 0** while one person has access, because GitHub does not
-  let you approve your own PR. When a second person is added, run
-  `.\scripts\setup-rulesets.ps1 -Approvals 1`.
+- **One approval is now required** on both integration and production branches.
+  Authors cannot approve their own PR; stale approvals are dismissed after a push.
 - **Database and Apps checks are not yet required by the rulesets.** The
   Database workflow on this branch now runs on every PR, so its stable jobs
   can become required after adoption. Apps checks remain path-filtered; requiring

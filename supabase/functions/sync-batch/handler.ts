@@ -4,6 +4,7 @@ import {
   type ValidationLimits,
 } from "../_shared/logbook_contract.ts";
 import { readBearerToken, readBoundedJson, RequestInputError } from "../_shared/request_input.ts";
+import { validCommitReply } from "./commit_reply.ts";
 
 type CommitReply = { status: number; body: unknown };
 export type SyncDependencies = {
@@ -39,7 +40,9 @@ export function createSyncHandler(deps: SyncDependencies) {
       );
       // RPC rechecks current device state and scope under its transaction lock.
       const result = await deps.commit(userId, batch.records);
-      if (![200, 400, 403, 409, 422].includes(result.status)) throw new Error("Invalid RPC status");
+      if (!validCommitReply(result.status, result.body, batch.records)) {
+        throw new Error("Invalid RPC reply");
+      }
       return json(result.body, result.status);
     } catch (e) {
       if (e instanceof ContractError) return json(e.toJSON(), e.status);
