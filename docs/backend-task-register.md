@@ -2,7 +2,7 @@
 
 
 
-Snapshot: 2026-11-15; mobile test evidence from 2026-11-12 on unchanged heads. Owner assignments below are the working allocation requested by Andrew, based on docs/TEAM.md; they are not new GitHub issue assignments or teammate acceptance. Andrew is @aaronandrew146-stack, Benjamin @BenjaminKaggwa, Nathan @natemmuchai, Ryan @RWKarimi.
+Snapshot: 2026-12-11 (previous 2026-11-15); mobile test evidence from 2026-11-12. Owner assignments below are the working allocation requested by Andrew, based on docs/TEAM.md; they are not new GitHub issue assignments or teammate acceptance. Andrew is @aaronandrew146-stack, Benjamin @BenjaminKaggwa, Nathan @natemmuchai, Ryan @RWKarimi.
 
 
 
@@ -38,11 +38,15 @@ T02-T04 unblock T01 and policy-dependent schema. T05/T16/T26/T29 documentation a
 
 ## Current implementation increment
 
+2026-12-11, PR #44 commits 0c8b619..HEAD: T24 local replay restored (GitHub Codespace),
+T16 acknowledgement edge-case tests, T12 parallel-session tests (decision-free parts),
+T13 request deadline and optional rate-limit mechanism, T05 contract candidate.2, T26
+documentation and the [proposed issues](proposed-issues.md) draft. No migration added;
+no app code, deployed configuration or cloud resource changed. Values PENDING T02-T04
+stay unset or disabled. Pinned-tool results: Deno 122/122, pgTAP 87/87, concurrency 29/29.
 
-
-Adds candidate machine-readable contract/fixtures, tests, atomic acknowledgement validation, authorization/decision matrix and deployment readiness documentation. No migration, app code, deployed configuration or cloud resource changed. Contract and enrolment remain pending joint agreement. See backend-contract-review.md and backend-deployment-readiness.md.
-
-
+Previous increment (2026-11-15): candidate machine-readable contract/fixtures,
+acknowledgement validation, authorization/decision matrix and deployment readiness.
 
 ## T01 - Accept the shared backend contract
 
@@ -122,7 +126,7 @@ Adds candidate machine-readable contract/fixtures, tests, atomic acknowledgement
 
 **Collaborators:** Benjamin, Nathan
 
-**Evidence:** 2026-12-11: OpenAPI bumped to 1.0.0-candidate.2 (still candidate) with a 429 + Retry-After, 413/503 response examples (body_too_large, rate_limited, request_deadline_exceeded, sync_unavailable, sync_not_enabled) and runtime configuration names. contract_examples_test.ts now checks every published response example against the JSON Schema and checks that the real handler returns exactly those bodies and headers. Request shapes and fixtures are unchanged (tasks 2-4 changed no request shape). Mobile #43 946b10d buildBatch check PASS. Deno 122/122. Acceptance still needs T01.
+**Evidence:** Commit a855ab3. 2026-12-11: OpenAPI bumped to 1.0.0-candidate.2 (still candidate) with a 429 + Retry-After, 413/503 response examples (body_too_large, rate_limited, request_deadline_exceeded, sync_unavailable, sync_not_enabled) and runtime configuration names. contract_examples_test.ts now checks every published response example against the JSON Schema and checks that the real handler returns exactly those bodies and headers. Request shapes and fixtures are unchanged (tasks 2-4 changed no request shape). Mobile #43 946b10d buildBatch check PASS. Deno 122/122. Acceptance still needs T01.
 
 **Required changes:** Maintain versioned OpenAPI/JSON Schema, valid/invalid fixtures, support matrix and error/retry instructions. Candidate remains distinct from approved policy.
 
@@ -248,7 +252,7 @@ Adds candidate machine-readable contract/fixtures, tests, atomic acknowledgement
 
 **Collaborators:** Benjamin
 
-**Evidence:** 2026-12-11: scripts/ci/check-sync-concurrency.sh runs real parallel psql sessions on the local stack: (a) 4 concurrent identical batches and a cross-device same-ID race persist once; (b) conflicting contents give one 200 and one 409 id_conflict, no overwrite; (c) revocation-first, batch-first and 5 simultaneous races are all-or-nothing; (d) a resend after a lost ack, or racing the uncommitted original, returns already_present with stored rows unchanged. 29/29 checks, 3 consecutive runs, cleans up its own rows; wired into the Database workflow. Late catch after close is PENDING T03, so the task stays partial.
+**Evidence:** Commit 5fa355b. 2026-12-11: scripts/ci/check-sync-concurrency.sh runs real parallel psql sessions on the local stack: (a) 4 concurrent identical batches and a cross-device same-ID race persist once; (b) conflicting contents give one 200 and one 409 id_conflict, no overwrite; (c) revocation-first, batch-first and 5 simultaneous races are all-or-nothing; (d) a resend after a lost ack, or racing the uncommitted original, returns already_present with stored rows unchanged. 29/29 checks, 3 consecutive runs, cleans up its own rows; wired into the Database workflow. Late catch after close is PENDING T03, so the task stays partial.
 
 **Required changes:** Add parallel-session collision/revocation and lost-ack tests; implement late-catch changes only after approval.
 
@@ -266,7 +270,7 @@ Adds candidate machine-readable contract/fixtures, tests, atomic acknowledgement
 
 **Collaborators:** None required for implementation; independent reviewer required.
 
-**Evidence:** 2026-12-11: mechanism only. LIBEP_SYNC_REQUEST_DEADLINE_MS (required) bounds the credential check, body read, validation and commit and also fires on client disconnect; stalled bodies and upstreams are cancelled; no commit starts after the deadline (503 request_deadline_exceeded, nothing written); a deadline during commit is 503 sync_unavailable (unknown outcome). Optional per-device fixed-window limiter, off by default (LIBEP_SYNC_RATE_LIMIT), returns 429 rate_limited with Retry-After. 12 tests in sync-batch/resource_controls_test.ts cover a stalled body, stalled upstreams, oversize requests with no commit, and 429 when enabled; 2 mutation checks caught. Documented in OpenAPI and contract/README. Deno 120/120, pgTAP 87/87, T12 29/29. Deadline and limit values plus a shared limiter are PENDING T04.
+**Evidence:** Commit 4889102. 2026-12-11: mechanism only. LIBEP_SYNC_REQUEST_DEADLINE_MS (required) bounds the credential check, body read, validation and commit and also fires on client disconnect; stalled bodies and upstreams are cancelled; no commit starts after the deadline (503 request_deadline_exceeded, nothing written); a deadline during commit is 503 sync_unavailable (unknown outcome). Optional per-device fixed-window limiter, off by default (LIBEP_SYNC_RATE_LIMIT), returns 429 rate_limited with Retry-After. 12 tests in sync-batch/resource_controls_test.ts cover a stalled body, stalled upstreams, oversize requests with no commit, and 429 when enabled; 2 mutation checks caught. Documented in OpenAPI and contract/README. Deno 120/120, pgTAP 87/87, T12 29/29. Deadline and limit values plus a shared limiter are PENDING T04.
 
 **Required changes:** Add configurable request deadline/cancellation and agreed rate-limit enforcement, with documented recoverable responses.
 
@@ -320,7 +324,7 @@ Adds candidate machine-readable contract/fixtures, tests, atomic acknowledgement
 
 **Collaborators:** None required for implementation; independent reviewer required.
 
-**Evidence:** 2026-12-11: guard reviewed against the SQL reply shapes; no defect found. Added sync-batch/commit_reply_test.ts (4 focused tests) and 3 handler/adapter tests: repeated-ID multiplicity, foreign IDs, unknown RPC statuses, malformed entries/envelopes, all 503 retryable with no acknowledgements; reordered results and canonical UUID case still accepted. Each of 4 guard mutations fails 2+ tests. Full suite 108/108 Deno, 87/87 pgTAP. Needs an independent reviewer.
+**Evidence:** Commit 2a757e8. 2026-12-11: guard reviewed against the SQL reply shapes; no defect found. Added sync-batch/commit_reply_test.ts (4 focused tests) and 3 handler/adapter tests: repeated-ID multiplicity, foreign IDs, unknown RPC statuses, malformed entries/envelopes, all 503 retryable with no acknowledgements; reordered results and canonical UUID case still accepted. Each of 4 guard mutations fails 2+ tests. Full suite 108/108 Deno, 87/87 pgTAP. Needs an independent reviewer.
 
 **Required changes:** Reject incomplete, foreign, duplicate-count or malformed acknowledgements; preserve legitimate repeated IDs and canonical UUID casing.
 
@@ -424,11 +428,11 @@ Adds candidate machine-readable contract/fixtures, tests, atomic acknowledgement
 
 ## T22 - Build minimal receiving dashboard
 
-**Owner:** Nathan | **Phase:** 7 | **Priority:** P1 | **Status:** Not implemented
+**Owner:** Nathan | **Phase:** 7 | **Priority:** P1 | **Status:** Partially implemented
 
 **Collaborators:** Andrew, Ryan
 
-**Evidence:** apps/plant-dashboard is README only; scaffold branch equals Develop.
+**Evidence:** 2026-12-11: Nathan pushed a scaffold on feat/plant-dashboard-scaffold (bc6bf60, 2026-11-19) with no PR yet. Receiving, weighing and receipt screens are not built.
 
 **Required changes:** Build staff receiving/weight/receipt/operational screens against approved adapters; use mocks until backend ready.
 
@@ -446,7 +450,7 @@ Adds candidate machine-readable contract/fixtures, tests, atomic acknowledgement
 
 **Collaborators:** Andrew, Benjamin
 
-**Evidence:** Foundation #18/#20/#26 merged; #22/#24 closed; #44 draft; #31/#37/#40 blocked.
+**Evidence:** 2026-12-11: #18/#20/#26/#29/#30 merged; #22/#24 closed. #44 is open, not a draft, review required. #31/#34/#37/#40 have changes requested; #43 needs review.
 
 **Required changes:** Use current dependency order, independently review backend and fixed mobile heads; merge only approved versions. Do not replay old foundation sequence.
 
@@ -464,7 +468,7 @@ Adds candidate machine-readable contract/fixtures, tests, atomic acknowledgement
 
 **Collaborators:** Benjamin
 
-**Evidence:** 2026-12-11: clean replay of all 5 migrations and 87/87 pgTAP assertions on PR #44 at 2a7160f in a 2-core GitHub Codespace (Docker 29.9.2-2, Supabase CLI 2.116.0, Postgres 17.6.1.165, Deno 2.9.6; no project linked). check-backend-tools.sh now enforces the CI version pins. Andrew's Mac still lacks Docker. Versions are in docs/setup/backend-development.md.
+**Evidence:** Commit 0c8b619. 2026-12-11: clean replay of all 5 migrations and 87/87 pgTAP assertions on PR #44 at 2a7160f in a 2-core GitHub Codespace (Docker 29.9.2-2, Supabase CLI 2.116.0, Postgres 17.6.1.165, Deno 2.9.6; no project linked). check-backend-tools.sh now enforces the CI version pins. Andrew's Mac still lacks Docker. Versions are in docs/setup/backend-development.md.
 
 **Required changes:** Use a permitted Docker-capable development machine and pinned Supabase CLI; replay migrations and pgTAP locally.
 
@@ -500,7 +504,7 @@ Adds candidate machine-readable contract/fixtures, tests, atomic acknowledgement
 
 **Collaborators:** Ryan
 
-**Evidence:** Closed #17/#19/#21/#23/#25 retain incomplete criteria; milestones empty; README/handoff stale.
+**Evidence:** 2026-12-11: README, phase-status, backend-handoff, backend-progress-explained and this register updated to the verified PR/branch state. Issue list drafted in docs/proposed-issues.md (not created on GitHub). Ryan still needs to review it, and owners/milestones need setting on GitHub.
 
 **Required changes:** Maintain current inventory and file evidence; reopen/create remaining tasks after review, assign owners and milestones; correct contradictory status text.
 

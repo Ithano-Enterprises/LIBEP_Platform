@@ -93,12 +93,22 @@ links to LIBEP, which links to the Aurora Africa Ventures platform.
 
 ## Status
 
-Verified 2026-11-15: `Develop` contains backend helper migrations and the Expo
-scaffold. Draft PR #44 contains candidate device scope, application ledgers and
-atomic intake for trip starts, catches and closes. It is not merged or enabled.
-Mobile features #31-43 remain unmerged; the plant dashboard is not implemented.
-The team has a separate Supabase project, but its identity/access and deployed
-state have not been verified from this workspace.
+Verified 2026-12-11.
+
+- **Merged on `Develop` (`3d86cd8`):** backend helper migrations and checks
+  (#18, #20, #26), the Expo logbook scaffold (#29) and the on-device store ADR (#30).
+  `main` (`8f813a0`) has repository foundations only.
+- **In open PRs, not merged:** backend #44 (ready for review, not a draft): candidate
+  device scope, application ledgers and disabled atomic intake for trip starts,
+  catches and closes, plus request controls and concurrency tests. Mobile features
+  #31-#43 and the frontend data contract #34; #31, #34, #37 and #40 have changes
+  requested.
+- **Pushed without a PR:** the plant dashboard scaffold on
+  `feat/plant-dashboard-scaffold` (`bc6bf60`, Nathan, 2026-11-19).
+- **Blocked:** product decisions T02-T04 (Ryan) gate enrolment, corrections, plant
+  rules, reference data and operating limits. Nothing is deployed. The team has a
+  separate Supabase project whose identity/access and deployed state are not
+  verified from this workspace.
 
 The current [task register](docs/backend-task-register.md) records ownership,
 evidence, dependencies and completion criteria. Read the
@@ -110,10 +120,10 @@ evidence, dependencies and completion criteria. Read the
 
 | Path | Contents | Owner role | Status |
 |---|---|---|---|
-| `supabase/migrations/` | Postgres schema, one concern per migration | Backend / tech lead | helpers merged; candidate application tables in draft #44 |
-| `supabase/functions/` | Edge Functions (Deno/TypeScript). `sync-batch` is the single write path | Backend / tech lead | helpers merged; disabled sync-batch implementation in draft #44 |
+| `supabase/migrations/` | Postgres schema, one concern per migration | Backend / tech lead | helpers merged; candidate application tables in open PR #44 |
+| `supabase/functions/` | Edge Functions (Deno/TypeScript). `sync-batch` is the single write path | Backend / tech lead | helpers merged; disabled sync-batch implementation in open PR #44 |
 | `apps/logbook/` | Fisher phone app, React Native (Expo), offline-first | Mobile app developer | scaffold merged; features in open PRs |
-| `apps/plant-dashboard/` | Plant receiving website (minimal slice) | Plant dashboard developer | not started |
+| `apps/plant-dashboard/` | Plant receiving website (minimal slice) | Plant dashboard developer | scaffold on `feat/plant-dashboard-scaffold`, no PR yet |
 | `infra/` | AWS and local site server, later | Cloud / integration / testing | empty by decision |
 | `docs/` | Roadmap, team, decision records, setup | Project lead | active |
 | `.github/`, `scripts/` | PR template, issue forms, CI and PR automations | Cloud / integration / testing | active |

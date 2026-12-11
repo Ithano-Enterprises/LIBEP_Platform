@@ -1,16 +1,16 @@
 # M1 backend implementation status
 
-Updated 2026-11-15. Authoritative planning: [task register](backend-task-register.md),
+Updated 2026-12-11. Authoritative planning: [task register](backend-task-register.md),
 [contract review](backend-contract-review.md), [phase status](phase-status.md).
 
 ## Verified baseline
 
 Develop `3d86cd8`: #18/#20/#26/#29/#30 merged. #22/#24 closed, consolidated in #26.
-Main `8f813a0` has foundations only. Backend #44 baseline `9a62e36` is draft; mobile
+Main `8f813a0` has foundations only. Backend #44 is open for review, not a draft; mobile
 #31-43 remain unmerged. #34 remains a contract proposal with Ryan's changes requested.
 The old #20 -> #22 -> #24 -> #26 merge sequence no longer applies.
 
-## Implemented in draft #44
+## Implemented in open PR #44
 
 Candidate four-kind validator; shared mobile fixture; minimal reference IDs and
 candidate immutable device assignments/events; trip starts, catches, closes,
@@ -49,3 +49,11 @@ passed 83 Deno tests and 87 SQL assertions. This increment passes 101 local Deno
 and the actual mobile buildBatch compatibility check (2026-11-15). Remote checks
 for the new commit are recorded in the PR.
 Fresh local replay (5 migrations, 87 pgTAP) passed 2026-12-11 in a GitHub Codespace; see setup/backend-development.md.
+
+## 2026-12-11 increment
+
+T24 local replay restored (Codespace); T16 acknowledgement tests; T12 parallel-session
+tests; T13 request deadline and optional limiter; T05 contract candidate.2. Results on
+the pinned tools: Deno 122/122, pgTAP 87/87, concurrency 29/29. Commits and statuses are
+in the task register. Late catches, enrolment, limit values and corrections remain
+pending Ryan (T02-T04).

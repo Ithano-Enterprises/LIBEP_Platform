@@ -1,6 +1,6 @@
 # Shared backend handoff
 
-Updated 2026-11-15. Andrew owns the backend; Benjamin owns the phone app; Nathan
+Updated 2026-12-11. Andrew owns the backend; Benjamin owns the phone app; Nathan
 owns the dashboard; Ryan approves product decisions and coordinates merges.
 
 ## What to depend on
@@ -9,8 +9,10 @@ Develop at `3d86cd8` contains merged backend helpers (#20/#26) and Expo scaffold
 (#29). #18 published a proposal, not an approved complete schema. #22/#24 were
 closed after consolidation; do not replay the old stacked merge sequence.
 
-Draft #44 adds private application tables, candidate device scope and authenticated
-atomic trip-start/catch/close intake. It remains disabled and unmerged. Inspect it
+Open PR #44 (ready for review, not a draft) adds private application tables,
+candidate device scope and authenticated atomic trip-start/catch/close intake, an
+acknowledgement guard, a request deadline, an optional rate limiter (off) and
+parallel-session tests. It remains disabled and unmerged. Inspect it
 on its feature branch; do not duplicate its migrations on an app branch.
 
 - [API candidate and fixtures](../contract/README.md): wire contract version 1.
@@ -33,8 +35,12 @@ requests are denied until a reviewed dashboard integration approach exists.
 
 ## Work in parallel
 
-Benjamin can fix T17-T19 now, then integrate T20-T21 with the approved backend.
-Nathan can build mocked receiving screens while T03/T14/T15 are resolved.
+Benjamin can fix T17-T19 now (expected regression tests:
+[mobile defect checklist](review-checklists/mobile-defects.md)), then integrate
+T20-T21. The phone queue must treat 429 `rate_limited` like a retryable 503 and
+honour Retry-After. Nathan has a plant dashboard scaffold on
+`feat/plant-dashboard-scaffold` and can build mocked receiving screens while
+T03/T14/T15 are resolved.
 Andrew completes contract and acknowledgement tests now, then policy-dependent
 schema/read/auth work when decisions are accepted. Ryan resolves T02-T04 and
 independently reviews the current PR heads. Owner assignments are recorded in the
@@ -49,8 +55,9 @@ node scripts/check-logbook-contract.mjs /path/to/mobile/src/data/sync/payload.ts
 ```
 
 Deno tests need no cloud credentials. Initial dependency caching needs registry
-access; tests run without ambient permissions. Database replay needs Docker and
-pinned Supabase CLI. Use only local resets. Synthetic fixture identities must
+access; tests run without ambient permissions. Database replay and
+`scripts/ci/check-sync-concurrency.sh` need Docker and the pinned Supabase CLI; a
+GitHub Codespace works when a laptop cannot run Docker. Use only local resets. Synthetic fixture identities must
 never be imported into the separate hosted team project.
 
 For integration, first verify project identity and access with Benjamin/Ryan.
