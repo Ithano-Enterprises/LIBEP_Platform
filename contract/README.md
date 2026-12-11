@@ -1,7 +1,8 @@
 # Logbook contract candidate
 
 Versioned candidate: `v1/openapi.json` and `v1/sync-batch.schema.json`.
-Wire contract_version is 1; document version is 1.0.0-candidate.1.
+Wire contract_version is 1; document version is 1.0.0-candidate.2 (adds 429,
+the request deadline and runtime configuration names; still a candidate, not approved).
 Andrew authorised the current mobile field names as a candidate and all-or-nothing
 batches. Joint policy acceptance and device enrolment remain pending.
 

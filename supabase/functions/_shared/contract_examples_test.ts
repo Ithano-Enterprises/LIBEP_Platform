@@ -78,3 +78,97 @@ Deno.test("actual handler responses conform to the published success and error s
     }
   }
 });
+
+// T05: every published response example is schema-valid, and the real handler produces
+// exactly those bodies (and documented headers) for the corresponding situations.
+type Example = { value: unknown };
+type Responses = Record<
+  string,
+  {
+    headers?: Record<string, unknown>;
+    content: { "application/json": { examples?: Record<string, Example> } };
+  }
+>;
+const responses = api.paths["/sync-batch"].post.responses as unknown as Responses;
+const published = (status: string, name: string) => {
+  const value = responses[status]?.content["application/json"].examples?.[name]?.value;
+  if (!value) throw new Error(`OpenAPI has no ${status} example named ${name}`);
+  return value;
+};
+
+Deno.test("published response examples conform to the response schemas", () => {
+  const success = ajv.compile({ ...schema, $ref: "#/$defs/Success" });
+  const failure = ajv.compile({ ...schema, $ref: "#/$defs/Error" });
+  let count = 0;
+  for (const [status, response] of Object.entries(responses)) {
+    for (const example of Object.values(response.content["application/json"].examples ?? {})) {
+      const validate = status === "200" ? success : failure;
+      if (!validate(example.value)) {
+        throw new Error(`${status}: ${ajv.errorsText(validate.errors)}`);
+      }
+      count++;
+    }
+  }
+  if (count < 5) throw new Error("Expected published response examples");
+  if (!responses["429"]?.headers?.["Retry-After"]) throw new Error("429 must document Retry-After");
+});
+
+Deno.test("actual handler resource-control responses equal the published examples", async () => {
+  const user = "00000000-0000-4000-8000-000000000101";
+  const batch = cases.find((c) => c.valid)!.request;
+  const base = {
+    enabled: true,
+    maxBytes: 100000,
+    limits: { maxRecords: 50, maxCrew: 24 },
+    requestDeadlineMs: 30,
+    verifyUser: () => Promise.resolve(user),
+    commit: (_u: string, records: unknown[]) =>
+      Promise.resolve({
+        status: 200,
+        body: {
+          contract_version: 1,
+          results: records.map((r) => ({
+            id: (r as { data: { id: string } }).data.id,
+            status: "inserted",
+          })),
+        },
+      }),
+  };
+  const send = (body: BodyInit = JSON.stringify(batch)) =>
+    new Request("http://localhost/sync-batch", {
+      method: "POST",
+      headers: { authorization: "Bearer test-only", "content-type": "application/json" },
+      body,
+    });
+  const stalled = new ReadableStream({
+    start(c) {
+      c.enqueue(new TextEncoder().encode("{"));
+    },
+  });
+  const limited = createSyncHandler({
+    ...base,
+    rateLimit: () => ({ allowed: false, retryAfterSeconds: 7 }),
+  });
+  const scenarios: [string, string, Promise<Response>][] = [
+    ["413", "body_too_large", createSyncHandler({ ...base, maxBytes: 10 })(send())],
+    ["429", "rate_limited", limited(send())],
+    ["503", "request_deadline_exceeded", createSyncHandler(base)(send(stalled))],
+    [
+      "503",
+      "sync_unavailable",
+      createSyncHandler({ ...base, commit: () => Promise.reject(new Error("down")) })(send()),
+    ],
+    ["503", "sync_not_enabled", createSyncHandler({ ...base, enabled: false })(send())],
+  ];
+  for (const [status, name, pending] of scenarios) {
+    const response = await pending;
+    const body = await response.json();
+    if (
+      String(response.status) !== status ||
+      JSON.stringify(body) !== JSON.stringify(published(status, name))
+    ) throw new Error(`Handler disagrees with published ${status} ${name}`);
+    if (status === "429" && response.headers.get("retry-after") !== "7") {
+      throw new Error("Handler did not send Retry-After");
+    }
+  }
+});

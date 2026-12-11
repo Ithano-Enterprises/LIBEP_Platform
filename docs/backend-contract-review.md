@@ -9,7 +9,7 @@ appearing in this document or a PR.
 ## Contract artifacts and boundaries
 
 - `contract/v1/openapi.json`: OpenAPI 3.1.1, document version
-  `1.0.0-candidate.1`; wire `contract_version` remains 1.
+  `1.0.0-candidate.2`; wire `contract_version` remains 1.
 - `contract/v1/sync-batch.schema.json`: JSON Schema 2020-12 shapes. Runtime
   validation additionally enforces calendar validity, paired GPS, UUID
   relationships and configured limits. SQL enforces references and scope.

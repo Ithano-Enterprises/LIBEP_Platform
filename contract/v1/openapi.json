@@ -2,7 +2,7 @@
   "openapi": "3.1.1",
   "info": {
     "title": "LIBEP sync candidate",
-    "version": "1.0.0-candidate.1",
+    "version": "1.0.0-candidate.2",
     "description": "Documents current disabled draft behavior, not product approval or a deployed service. Wire contract_version remains 1. Hosted gateway errors can differ and require staging verification."
   },
   "servers": [
@@ -214,6 +214,20 @@
               "application/json": {
                 "schema": {
                   "$ref": "./sync-batch.schema.json#/$defs/Error"
+                },
+                "examples": {
+                  "body_too_large": {
+                    "summary": "Byte limit exceeded before any commit.",
+                    "value": {
+                      "contract_version": 1,
+                      "error": {
+                        "code": "body_too_large",
+                        "retryable": false,
+                        "record_id": null,
+                        "field": null
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -243,6 +257,20 @@
               "application/json": {
                 "schema": {
                   "$ref": "./sync-batch.schema.json#/$defs/Error"
+                },
+                "examples": {
+                  "rate_limited": {
+                    "summary": "Optional limiter configured and exceeded; see Retry-After.",
+                    "value": {
+                      "contract_version": 1,
+                      "error": {
+                        "code": "rate_limited",
+                        "retryable": true,
+                        "record_id": null,
+                        "field": null
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -253,6 +281,44 @@
               "application/json": {
                 "schema": {
                   "$ref": "./sync-batch.schema.json#/$defs/Error"
+                },
+                "examples": {
+                  "request_deadline_exceeded": {
+                    "summary": "Deadline passed or client left before commit; nothing written.",
+                    "value": {
+                      "contract_version": 1,
+                      "error": {
+                        "code": "request_deadline_exceeded",
+                        "retryable": true,
+                        "record_id": null,
+                        "field": null
+                      }
+                    }
+                  },
+                  "sync_unavailable": {
+                    "summary": "Upstream failure, malformed RPC reply or deadline during commit; unknown outcome.",
+                    "value": {
+                      "contract_version": 1,
+                      "error": {
+                        "code": "sync_unavailable",
+                        "retryable": true,
+                        "record_id": null,
+                        "field": null
+                      }
+                    }
+                  },
+                  "sync_not_enabled": {
+                    "summary": "Endpoint disabled or misconfigured; wait for configuration recovery.",
+                    "value": {
+                      "contract_version": 1,
+                      "error": {
+                        "code": "sync_not_enabled",
+                        "retryable": false,
+                        "record_id": null,
+                        "field": null
+                      }
+                    }
+                  }
                 }
               }
             }

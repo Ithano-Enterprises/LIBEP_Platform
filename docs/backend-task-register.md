@@ -122,7 +122,7 @@ Adds candidate machine-readable contract/fixtures, tests, atomic acknowledgement
 
 **Collaborators:** Benjamin, Nathan
 
-**Evidence:** Existing fixture/validator; this increment adds contract/v1/ and contract_examples_test.ts.
+**Evidence:** 2026-12-11: OpenAPI bumped to 1.0.0-candidate.2 (still candidate) with a 429 + Retry-After, 413/503 response examples (body_too_large, rate_limited, request_deadline_exceeded, sync_unavailable, sync_not_enabled) and runtime configuration names. contract_examples_test.ts now checks every published response example against the JSON Schema and checks that the real handler returns exactly those bodies and headers. Request shapes and fixtures are unchanged (tasks 2-4 changed no request shape). Mobile #43 946b10d buildBatch check PASS. Deno 122/122. Acceptance still needs T01.
 
 **Required changes:** Maintain versioned OpenAPI/JSON Schema, valid/invalid fixtures, support matrix and error/retry instructions. Candidate remains distinct from approved policy.
 
