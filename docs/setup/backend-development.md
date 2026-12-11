@@ -19,8 +19,10 @@ Run the prerequisite check from the repository root:
 bash scripts/check-backend-tools.sh
 ```
 
-It reports missing commands and an unavailable Docker daemon, exits nonzero
-when prerequisites are missing, and does not print keys or start/reset anything.
+It reports missing commands, versions that differ from the CI pins (read from
+`.github/workflows/db-migrations.yml`) and an unavailable Docker daemon. It exits
+nonzero when any prerequisite is missing or mismatched, and does not print keys
+or start/reset anything.
 Tools can be on PATH or provided as executable paths using `DENO_BIN`,
 `SUPABASE_BIN` and `DOCKER_BIN`. The checker does not start/reset databases, but
 an invoked CLI may initialize its own local configuration when reporting its
@@ -53,10 +55,11 @@ helpers and tests), and runs Deno unit tests. Tests receive no environment,
 network, file or subprocess permissions by default. Add narrow permissions
 only to a separately identified integration test command when needed.
 
-The first six unit tests cover the UUIDv4 syntax constraint, including wrong
-versions, variant bits, malformed strings, non-string values and generated IDs.
-Sixteen additional tests cover bounded request input, for 22 Deno tests in total.
-They do not establish database uniqueness, record ownership or sync behavior.
+The suite covers the UUIDv4 syntax constraint, bounded request input, the
+candidate logbook validator, published contract examples and the disabled
+sync-batch handler with injected dependencies. See the verification record below
+for the current count. Unit tests do not establish database uniqueness, record
+ownership or deployed sync behavior.
 
 ## Database checks (Docker required)
 
@@ -71,12 +74,43 @@ supabase test db --local
 The reset erases the local development database and replays migrations. Preserve
 any local data you need first. Never add --linked or a hosted database URL.
 
+Then run the parallel-session sync tests (T12; needs `jq`, local stack only):
+
+```sh
+bash scripts/ci/check-sync-concurrency.sh
+```
+
 Add transactional pgTAP cases in supabase/tests as migrations are introduced.
-There are 16 ledger-invariant and 17 conversion assertions, 33 in total.
-Full application schema acceptance cases remain incomplete. If no SQL cases are
+There are 16 ledger-invariant, 17 conversion and 54 atomic-sync assertions,
+87 in total. Full application schema acceptance cases remain incomplete. If no SQL cases are
 present, CI reports that explicitly. The broader local
 stack needed for future endpoint integration can be started with supabase start;
 that step is not needed for the credential-free unit tests.
+
+## Verified local replay (T24)
+
+2026-12-11, PR #44 branch `feat/backend-sync-contract` at `2a7160f` plus the
+corrected `scripts/check-backend-tools.sh`. Run on a 2-core GitHub Codespace
+(Ubuntu 24.04.5 LTS, x86_64), not a hosted Supabase project: nothing was linked.
+
+| Tool | Version |
+|---|---|
+| Docker (client and server) | 29.9.2-2 |
+| Supabase CLI | 2.116.0 (CI pin) |
+| Local Postgres image | public.ecr.aws/supabase/postgres:17.6.1.165 |
+| Deno | 2.9.6 (CI pin) |
+
+Results: `check-backend-tools.sh` passed; `supabase db start` then
+`supabase db reset --local` applied all 5 migrations from clean;
+`supabase test db --local` passed 87/87 pgTAP assertions in 3 files;
+`check-backend.sh` passed fmt, lint, typecheck and 101/101 Deno tests;
+`check-migrations.sh` with `BASE_REF=Develop` passed.
+
+Andrew's macOS workstation still has no Docker or Supabase CLI and Deno 2.9.1,
+so the tool check correctly fails there. A Codespace is the supported fallback:
+install the pinned CLI and Deno under `~/.local/bin` from their GitHub release
+archives, then run the commands above. Later task records in the task register
+list newer replay counts.
 
 ## CI and remaining setup
 

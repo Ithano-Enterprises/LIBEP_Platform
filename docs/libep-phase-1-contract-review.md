@@ -1,5 +1,9 @@
 # LIBEP Phase 1: backend contract review
 
+> Historical proposal. For the current candidate, authorization matrix and pending
+> decisions, read [backend contract review](backend-contract-review.md). Publication
+> or merger of this proposal did not approve its unresolved product policies.
+
 Status: DRAFT — discovery completed within the sources below; contract decisions remain open.
 Prepared: 2026-10-06.
 Repository: https://github.com/Ithano-Enterprises/LIBEP_Platform

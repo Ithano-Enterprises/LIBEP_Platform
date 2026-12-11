@@ -1,0 +1,355 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "LIBEP sync candidate",
+    "version": "1.0.0-candidate.2",
+    "description": "Documents current disabled draft behavior, not product approval or a deployed service. Wire contract_version remains 1. Hosted gateway errors can differ and require staging verification."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:54321/functions/v1",
+      "description": "LOCAL ONLY; start Supabase locally. No hosted project is selected."
+    }
+  ],
+  "paths": {
+    "/sync-batch": {
+      "post": {
+        "operationId": "syncBatch",
+        "security": [
+          {
+            "deviceBearer": []
+          }
+        ],
+        "x-persisted-record-kinds": [
+          "trip_start",
+          "catch",
+          "trip_close"
+        ],
+        "x-disabled-record-kinds": [
+          "catch_correction"
+        ],
+        "description": "Atomic batch. All writes use this endpoint. Device identity comes from verified Auth, never from submitted captain_id/device_id. Browser Origin requests currently fail closed. Runtime limits are explicit configuration, not schema defaults.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "./sync-batch.schema.json#/$defs/Request"
+              },
+              "examples": {
+                "supportedTrip": {
+                  "value": {
+                    "contract_version": 1,
+                    "records": [
+                      {
+                        "kind": "trip_start",
+                        "data": {
+                          "id": "00000000-0000-4000-8000-000000000001",
+                          "device_id": "00000000-0000-4000-8000-000000000090",
+                          "recorded_at": "2026-10-28T06:00:00.000Z",
+                          "device_clock_skew_ms": null,
+                          "trip_id": "00000000-0000-4000-8000-000000000001",
+                          "captain_id": "00000000-0000-4000-8000-000000000091",
+                          "vessel_id": "00000000-0000-4000-8000-000000000092",
+                          "crew_departed": 3,
+                          "departure_at": "2026-10-28T06:00:00.000Z"
+                        }
+                      },
+                      {
+                        "kind": "catch",
+                        "data": {
+                          "id": "00000000-0000-4000-8000-000000000002",
+                          "device_id": "00000000-0000-4000-8000-000000000090",
+                          "recorded_at": "2026-10-28T06:00:00.000Z",
+                          "device_clock_skew_ms": null,
+                          "trip_id": "00000000-0000-4000-8000-000000000001",
+                          "captain_id": "00000000-0000-4000-8000-000000000091",
+                          "vessel_id": "00000000-0000-4000-8000-000000000092",
+                          "species_id": null,
+                          "species_local_name": " TEST ONLY — unmatched local name ",
+                          "quantity": "15",
+                          "unit": "kg",
+                          "tier": "S",
+                          "hold_code": null,
+                          "latitude": null,
+                          "longitude": null,
+                          "gps_accuracy_m": null,
+                          "zone": null,
+                          "season": null,
+                          "water_temp_c": null,
+                          "note": "TEST ONLY",
+                          "short_ref": "TEST-001"
+                        }
+                      },
+                      {
+                        "kind": "trip_close",
+                        "data": {
+                          "id": "00000000-0000-4000-8000-000000000004",
+                          "device_id": "00000000-0000-4000-8000-000000000090",
+                          "recorded_at": "2026-10-28T06:00:00.000Z",
+                          "device_clock_skew_ms": null,
+                          "trip_id": "00000000-0000-4000-8000-000000000001",
+                          "arrival_at": "2026-10-28T06:00:00.000Z",
+                          "crew_returned": 2,
+                          "crew_change_reason": null,
+                          "landing_site_id": "00000000-0000-4000-8000-000000000093",
+                          "distance_km": null,
+                          "catch_ids": [
+                            "00000000-0000-4000-8000-000000000002"
+                          ],
+                          "total_quantity": "15",
+                          "unit": "kg"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "zeroCatchTrip": {
+                  "value": {
+                    "contract_version": 1,
+                    "records": [
+                      {
+                        "kind": "trip_start",
+                        "data": {
+                          "id": "00000000-0000-4000-8000-000000000001",
+                          "device_id": "00000000-0000-4000-8000-000000000090",
+                          "recorded_at": "2026-10-28T06:00:00.000Z",
+                          "device_clock_skew_ms": null,
+                          "trip_id": "00000000-0000-4000-8000-000000000001",
+                          "captain_id": "00000000-0000-4000-8000-000000000091",
+                          "vessel_id": "00000000-0000-4000-8000-000000000092",
+                          "crew_departed": 3,
+                          "departure_at": "2026-10-28T06:00:00.000Z"
+                        }
+                      },
+                      {
+                        "kind": "trip_close",
+                        "data": {
+                          "id": "00000000-0000-4000-8000-000000000004",
+                          "device_id": "00000000-0000-4000-8000-000000000090",
+                          "recorded_at": "2026-10-28T06:00:00.000Z",
+                          "device_clock_skew_ms": null,
+                          "trip_id": "00000000-0000-4000-8000-000000000001",
+                          "arrival_at": "2026-10-28T06:00:00.000Z",
+                          "crew_returned": 2,
+                          "crew_change_reason": null,
+                          "landing_site_id": "00000000-0000-4000-8000-000000000093",
+                          "distance_km": null,
+                          "catch_ids": [],
+                          "total_quantity": "0",
+                          "unit": "kg"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "All supported records committed or already present; one result per submitted record, including repeated IDs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./sync-batch.schema.json#/$defs/Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid envelope, JSON, header or media type. Pause until configuration/input is corrected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./sync-batch.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credential. Refresh/recover credentials before retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./sync-batch.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin denied, device unregistered/revoked, or scope violation. Recover access before retry.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./sync-batch.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Only POST is accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./sync-batch.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "ID content conflict or trip already closed. Preserve records; resolve the conflict.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./sync-batch.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Byte or record limit exceeded; checked before any commit, so nothing was written. Split dependency-aware batches; do not discard records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./sync-batch.schema.json#/$defs/Error"
+                },
+                "examples": {
+                  "body_too_large": {
+                    "summary": "Byte limit exceeded before any commit.",
+                    "value": {
+                      "contract_version": 1,
+                      "error": {
+                        "code": "body_too_large",
+                        "retryable": false,
+                        "record_id": null,
+                        "field": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid record/reference or disabled record kind. Hold the identified record and dependent records; retry other independent records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./sync-batch.schema.json#/$defs/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited, retryable=true. Only when the optional per-device rate limit is configured; it is OFF by default and no limits are approved (PENDING T04). Wait at least Retry-After seconds, then resend the same batch with unchanged IDs. Nothing from this request was written.",
+            "headers": {
+              "Retry-After": {
+                "description": "Whole seconds to wait before retrying.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./sync-batch.schema.json#/$defs/Error"
+                },
+                "examples": {
+                  "rate_limited": {
+                    "summary": "Optional limiter configured and exceeded; see Retry-After.",
+                    "value": {
+                      "contract_version": 1,
+                      "error": {
+                        "code": "rate_limited",
+                        "retryable": true,
+                        "record_id": null,
+                        "field": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Retry unchanged IDs with backoff only when retryable=true; retryable=false (sync_not_enabled) requires configuration recovery. Codes: request_deadline_exceeded = the configured whole-request deadline passed (or the client disconnected) before any commit started, so nothing was written; sync_unavailable = upstream failure, malformed RPC reply, or deadline during the commit: the outcome is unknown and a resend of the same IDs is safe because writes are idempotent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./sync-batch.schema.json#/$defs/Error"
+                },
+                "examples": {
+                  "request_deadline_exceeded": {
+                    "summary": "Deadline passed or client left before commit; nothing written.",
+                    "value": {
+                      "contract_version": 1,
+                      "error": {
+                        "code": "request_deadline_exceeded",
+                        "retryable": true,
+                        "record_id": null,
+                        "field": null
+                      }
+                    }
+                  },
+                  "sync_unavailable": {
+                    "summary": "Upstream failure, malformed RPC reply or deadline during commit; unknown outcome.",
+                    "value": {
+                      "contract_version": 1,
+                      "error": {
+                        "code": "sync_unavailable",
+                        "retryable": true,
+                        "record_id": null,
+                        "field": null
+                      }
+                    }
+                  },
+                  "sync_not_enabled": {
+                    "summary": "Endpoint disabled or misconfigured; wait for configuration recovery.",
+                    "value": {
+                      "contract_version": 1,
+                      "error": {
+                        "code": "sync_not_enabled",
+                        "retryable": false,
+                        "record_id": null,
+                        "field": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-runtime-configuration": {
+          "description": "Server environment names only; values are deployment configuration, never schema defaults. Missing or invalid required values disable the endpoint (503 sync_not_enabled).",
+          "required": [
+            "LIBEP_SYNC_MAX_BYTES",
+            "LIBEP_SYNC_MAX_RECORDS",
+            "LIBEP_SYNC_MAX_CREW",
+            "LIBEP_SYNC_TIMEOUT_MS",
+            "LIBEP_SYNC_REQUEST_DEADLINE_MS"
+          ],
+          "optional": {
+            "LIBEP_SYNC_RATE_LIMIT": "off (default) | on. PENDING T04: no approved numbers.",
+            "LIBEP_SYNC_RATE_LIMIT_MAX_REQUESTS": "Required when LIBEP_SYNC_RATE_LIMIT=on.",
+            "LIBEP_SYNC_RATE_LIMIT_WINDOW_MS": "Required when LIBEP_SYNC_RATE_LIMIT=on."
+          },
+          "rate-limit-scope": "Per verified device credential, fixed window, per function instance (best effort until a shared limiter is approved)."
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "deviceBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Verified Supabase device Auth token; enrolment/renewal workflow pending Ryan. Never a service-role key."
+      }
+    }
+  }
+}

@@ -1,4 +1,7 @@
 {
+  "imports": {
+    "ajv/2020": "npm:ajv@8.17.1/dist/2020.js"
+  },
   "tasks": {
     "check": "deno fmt --check && deno lint && deno check **/*.ts",
     "test": "deno test --no-prompt",

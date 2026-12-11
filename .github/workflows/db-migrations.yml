@@ -37,6 +37,8 @@ jobs:
           else
             echo "No SQL acceptance tests yet; database behavior is not verified."
           fi
+      - name: Parallel-session sync tests (T12)
+        run: bash scripts/ci/check-sync-concurrency.sh
 
   functions:
     name: Edge Functions (fmt, lint, typecheck, test)

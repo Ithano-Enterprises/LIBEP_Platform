@@ -93,25 +93,37 @@ links to LIBEP, which links to the Aurora Africa Ventures platform.
 
 ## Status
 
-Backend foundation code and tests are available on this feature branch for
-review: UUID validation, append-only guards, request parsing and conversion
-arithmetic. Application tables, the sync endpoint and reporting views are still
-unimplemented; the app and dashboard remain unstarted in this checkout.
+Verified 2026-12-11.
 
-Start with the [shared backend handoff](docs/backend-handoff.md) for branch
-availability, reusable components, setup, integration boundaries and next steps.
-See [backend progress explained](docs/backend-progress-explained.md) for a
-beginner-friendly inventory and failure report, and [phase status](docs/phase-status.md)
-for the incomplete work in each phase.
+- **Merged on `Develop` (`3d86cd8`):** backend helper migrations and checks
+  (#18, #20, #26), the Expo logbook scaffold (#29) and the on-device store ADR (#30).
+  `main` (`8f813a0`) has repository foundations only.
+- **In open PRs, not merged:** backend #44 (ready for review, not a draft): candidate
+  device scope, application ledgers and disabled atomic intake for trip starts,
+  catches and closes, plus request controls and concurrency tests. Mobile features
+  #31-#43 and the frontend data contract #34; #31, #34, #37 and #40 have changes
+  requested.
+- **Pushed without a PR:** the plant dashboard scaffold on
+  `feat/plant-dashboard-scaffold` (`bc6bf60`, Nathan, 2026-11-19).
+- **Blocked:** product decisions T02-T04 (Ryan) gate enrolment, corrections, plant
+  rules, reference data and operating limits. Nothing is deployed. The team has a
+  separate Supabase project whose identity/access and deployed state are not
+  verified from this workspace.
+
+The current [task register](docs/backend-task-register.md) records ownership,
+evidence, dependencies and completion criteria. Read the
+[contract review packet](docs/backend-contract-review.md),
+[shared handoff](docs/backend-handoff.md) and
+[deployment readiness plan](docs/backend-deployment-readiness.md) before integration.
 
 ## What lives where
 
 | Path | Contents | Owner role | Status |
 |---|---|---|---|
-| `supabase/migrations/` | Postgres schema, one concern per migration | Backend / tech lead | private helpers only; application schema pending |
-| `supabase/functions/` | Edge Functions (Deno/TypeScript). `sync-batch` is the single write path | Backend / tech lead | shared helpers; endpoint pending |
-| `apps/logbook/` | Fisher phone app, React Native (Expo), offline-first | Mobile app developer | not started |
-| `apps/plant-dashboard/` | Plant receiving website (minimal slice) | Plant dashboard developer | not started |
+| `supabase/migrations/` | Postgres schema, one concern per migration | Backend / tech lead | helpers merged; candidate application tables in open PR #44 |
+| `supabase/functions/` | Edge Functions (Deno/TypeScript). `sync-batch` is the single write path | Backend / tech lead | helpers merged; disabled sync-batch implementation in open PR #44 |
+| `apps/logbook/` | Fisher phone app, React Native (Expo), offline-first | Mobile app developer | scaffold merged; features in open PRs |
+| `apps/plant-dashboard/` | Plant receiving website (minimal slice) | Plant dashboard developer | scaffold on `feat/plant-dashboard-scaffold`, no PR yet |
 | `infra/` | AWS and local site server, later | Cloud / integration / testing | empty by decision |
 | `docs/` | Roadmap, team, decision records, setup | Project lead | active |
 | `.github/`, `scripts/` | PR template, issue forms, CI and PR automations | Cloud / integration / testing | active |
