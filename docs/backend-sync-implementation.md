@@ -48,4 +48,4 @@ Deno is pinned to 2.9.6; CLI to 2.116.0. Prior unchanged #44 CI run 40938717489
 passed 83 Deno tests and 87 SQL assertions. This increment passes 101 local Deno tests, formatting, lint and type checks,
 and the actual mobile buildBatch compatibility check (2026-11-15). Remote checks
 for the new commit are recorded in the PR.
-Local Docker remains unavailable; do not claim a fresh local database replay.
+Fresh local replay (5 migrations, 87 pgTAP) passed 2026-12-11 in a GitHub Codespace; see setup/backend-development.md.

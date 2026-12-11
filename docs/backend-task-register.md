@@ -460,11 +460,11 @@ Adds candidate machine-readable contract/fixtures, tests, atomic acknowledgement
 
 ## T24 - Restore local database replay capability
 
-**Owner:** Andrew | **Phase:** 5 | **Priority:** P1 | **Status:** Awaiting verification
+**Owner:** Andrew | **Phase:** 5 | **Priority:** P1 | **Status:** Complete and verified
 
 **Collaborators:** Benjamin
 
-**Evidence:** No Docker executable on PATH or standard macOS Docker path; CI database replay passed historically.
+**Evidence:** 2026-12-11: clean replay of all 5 migrations and 87/87 pgTAP assertions on PR #44 at 2a7160f in a 2-core GitHub Codespace (Docker 29.9.2-2, Supabase CLI 2.116.0, Postgres 17.6.1.165, Deno 2.9.6; no project linked). check-backend-tools.sh now enforces the CI version pins. Andrew's Mac still lacks Docker. Versions are in docs/setup/backend-development.md.
 
 **Required changes:** Use a permitted Docker-capable development machine and pinned Supabase CLI; replay migrations and pgTAP locally.
 

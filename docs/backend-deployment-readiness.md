@@ -66,8 +66,8 @@ supabase db reset --local
 supabase test db --local
 ```
 
-Only run the database steps with a running local Docker daemon. The current
-machine lacks Docker; CI provides the prior real Supabase replay evidence.
+Only run the database steps with a running local Docker daemon. Andrew's
+Mac lacks Docker; a GitHub Codespace replay passed on 2026-12-11 (T24).
 Do not replace this with a linked reset. No hosted reference is needed for local
 unit tests. Existing pgTAP fixtures exercise synthetic Auth/device state inside
 transactions; they are not a production enrolment procedure.
