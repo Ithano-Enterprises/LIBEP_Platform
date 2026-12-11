@@ -82,12 +82,18 @@ failure after commit has an unknown outcome: resend unchanged IDs.
 | 403 | Origin denied or unregistered/revoked/out-of-scope device | Pause and recover access; never auto-retry indefinitely |
 | 405 | Wrong method | Fix request construction |
 | 409 | ID conflict or closed trip | Hold identified record and dependencies; resolve without mutation |
-| 413 | Byte/record limit | Split while preserving dependency order and IDs; single oversized row needs intervention |
+| 413 | Byte/record limit, checked before any commit | Split while preserving dependency order and IDs; single oversized row needs intervention |
 | 422 | Invalid record/reference or disabled kind | Hold failing record/dependencies; retry independent rows; never drop corrections |
-| 503 + retryable=true | Upstream/unknown commit outcome or malformed RPC reply | Back off and resend unchanged IDs |
+| 429 + retryable=true | `rate_limited`; only if the optional limiter is configured (off by default, PENDING T04) | Wait Retry-After seconds, resend unchanged IDs; nothing was written |
+| 503 + retryable=true | `request_deadline_exceeded`: whole-request deadline passed or client left before commit (nothing written); `sync_unavailable`: upstream failure, malformed RPC reply or deadline during commit (unknown outcome) | Back off and resend unchanged IDs |
 | 503 + retryable=false | Disabled/invalid server configuration | Wait for explicit configuration recovery |
 
-429 is a planned rate-limit response, not an implemented handler response.
+The request deadline (`LIBEP_SYNC_REQUEST_DEADLINE_MS`) bounds the credential check,
+body read, validation and commit; a commit is never started after it passes. A deadline
+that fires during the commit cannot prove nothing was written, so it is reported as
+`sync_unavailable`. The 429 mechanism is implemented but disabled by default; it is
+per device and per function instance, and no limits are approved (PENDING T04).
+Benjamin: the mobile queue must treat 429 like a retryable 503 and honour Retry-After.
 Do not claim deployed auth, automatic credential recovery or browser support.
 
 ## Decision requests for independent review

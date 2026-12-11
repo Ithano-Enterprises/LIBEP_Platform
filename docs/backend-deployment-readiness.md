@@ -35,7 +35,10 @@ changes are part of this increment.
 | LIBEP_SYNC_MAX_BYTES | Server request byte limit | Explicit positive integer; Andrew/product approve value |
 | LIBEP_SYNC_MAX_RECORDS | Server batch record limit | Explicit positive integer; align mobile splitting |
 | LIBEP_SYNC_MAX_CREW | Server validation ceiling | Explicit positive integer; product decision |
-| LIBEP_SYNC_TIMEOUT_MS | Server upstream timeout | Explicit positive integer; does not yet bound inbound body read |
+| LIBEP_SYNC_TIMEOUT_MS | Server upstream timeout per call | Explicit positive integer |
+| LIBEP_SYNC_REQUEST_DEADLINE_MS | Server whole-request deadline, including body read | Explicit positive integer; required when enabled; value PENDING T04 |
+| LIBEP_SYNC_RATE_LIMIT | Optional limiter switch: off (default) or on | Leave off until T04 approves limits and the shared-limiter approach |
+| LIBEP_SYNC_RATE_LIMIT_MAX_REQUESTS / _WINDOW_MS | Limiter numbers, only when on | PENDING T04; never guess |
 | SUPABASE_ACCESS_TOKEN | Secret, approved deployment operator/CI only | Access to intended existing account; least privilege and rotation |
 | SUPABASE_DB_PASSWORD | Secret, operator database connection if needed | Existing project's secure secret store; never print or version |
 | SUPABASE_PROJECT_ID | Proposed CI target identifier, not currently wired | Populate only after target verification and workflow review |

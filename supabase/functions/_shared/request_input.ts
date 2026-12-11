@@ -28,15 +28,24 @@ export function readBearerToken(headers: Headers): string {
  * Require JSON, enforce an explicit byte budget while streaming, then parse.
  * The caller must validate the returned unknown value against an accepted contract.
  * maxBytes is configuration, not an invented LIBEP product limit.
+ * An aborted signal cancels a stalled body and rejects with signal.reason.
  */
-export async function readBoundedJson(request: Request, maxBytes: number): Promise<unknown> {
+export async function readBoundedJson(
+  request: Request,
+  maxBytes: number,
+  signal?: AbortSignal,
+): Promise<unknown> {
   if (!Number.isSafeInteger(maxBytes) || maxBytes <= 0) {
     throw new RangeError("maxBytes must be a positive safe integer");
   }
 
   const reader = request.body?.getReader();
   let completed = false;
+  // Cancelling the reader wakes a pending read(); the loop then rethrows the reason.
+  const cancel = () => reader?.cancel(signal?.reason).catch(() => {});
+  signal?.addEventListener("abort", cancel, { once: true });
   try {
+    if (signal?.aborted) throw signal.reason;
     const mediaType = request.headers.get("content-type")?.split(";", 1)[0].trim().toLowerCase();
     if (mediaType !== "application/json") throw new RequestInputError(415, "JSON_REQUIRED");
 
@@ -56,8 +65,10 @@ export async function readBoundedJson(request: Request, maxBytes: number): Promi
         try {
           chunk = await reader.read();
         } catch {
+          if (signal?.aborted) throw signal.reason;
           throw new RequestInputError(400, "BODY_UNREADABLE");
         }
+        if (signal?.aborted) throw signal.reason;
         if (chunk.done) {
           completed = true;
           break;
@@ -78,6 +89,7 @@ export async function readBoundedJson(request: Request, maxBytes: number): Promi
       throw new RequestInputError(400, "INVALID_JSON");
     }
   } finally {
+    signal?.removeEventListener("abort", cancel);
     if (reader) {
       // Do not let a rejection leave the input stream running, or let cancellation
       // failure replace the safe input error. Release the lock for all outcomes.

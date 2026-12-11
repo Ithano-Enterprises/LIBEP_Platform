@@ -19,6 +19,7 @@ function setup(overrides: Partial<SyncDependencies> = {}) {
     enabled: true,
     maxBytes: 10000,
     limits: { maxRecords: 50, maxCrew: 24 },
+    requestDeadlineMs: 5000,
     verifyUser: (_token) => {
       calls.push("verify");
       return Promise.resolve(user);

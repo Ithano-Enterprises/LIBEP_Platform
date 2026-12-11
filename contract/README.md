@@ -26,6 +26,11 @@ hosted services or copy synthetic SQL account setup into production.
 ## Shape versus behavior
 
 Schema describes the current candidate shapes without choosing runtime limits.
+Request controls (T13): a configurable whole-request deadline cancels stalled bodies
+and upstreams; a timed-out or oversize request never starts a commit. Retry guidance:
+503 `request_deadline_exceeded` and 429 `rate_limited` (Retry-After) mean nothing was
+written; 503 `sync_unavailable` is an unknown outcome. Resend unchanged IDs in every
+case. The rate limiter is off by default with no approved numbers (PENDING T04).
 Runtime adds calendar and paired-GPS validation, UUID relationships and configured
 limits. SQL enforces references, immutable device scope and atomic persistence.
 Schema validation is never authorization. Original text/timestamps are preserved.

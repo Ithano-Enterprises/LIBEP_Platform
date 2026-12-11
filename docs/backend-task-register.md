@@ -262,11 +262,11 @@ Adds candidate machine-readable contract/fixtures, tests, atomic acknowledgement
 
 ## T13 - Finish request resource controls
 
-**Owner:** Andrew | **Phase:** 3 | **Priority:** P1 | **Status:** Not implemented
+**Owner:** Andrew | **Phase:** 3 | **Priority:** P1 | **Status:** Partially implemented
 
 **Collaborators:** None required for implementation; independent reviewer required.
 
-**Evidence:** Byte/record limits and outbound timeouts exist; no rate limiter or full inbound deadline.
+**Evidence:** 2026-12-11: mechanism only. LIBEP_SYNC_REQUEST_DEADLINE_MS (required) bounds the credential check, body read, validation and commit and also fires on client disconnect; stalled bodies and upstreams are cancelled; no commit starts after the deadline (503 request_deadline_exceeded, nothing written); a deadline during commit is 503 sync_unavailable (unknown outcome). Optional per-device fixed-window limiter, off by default (LIBEP_SYNC_RATE_LIMIT), returns 429 rate_limited with Retry-After. 12 tests in sync-batch/resource_controls_test.ts cover a stalled body, stalled upstreams, oversize requests with no commit, and 429 when enabled; 2 mutation checks caught. Documented in OpenAPI and contract/README. Deno 120/120, pgTAP 87/87, T12 29/29. Deadline and limit values plus a shared limiter are PENDING T04.
 
 **Required changes:** Add configurable request deadline/cancellation and agreed rate-limit enforcement, with documented recoverable responses.
 

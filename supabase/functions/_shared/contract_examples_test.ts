@@ -49,6 +49,7 @@ Deno.test("actual handler responses conform to the published success and error s
     enabled: true,
     maxBytes: 100000,
     limits: { maxRecords: 50, maxCrew: 24 },
+    requestDeadlineMs: 5000,
     verifyUser: () => Promise.resolve("00000000-0000-4000-8000-000000000101"),
     // Injected transaction boundary: this validates wire responses, not persistence.
     commit: (_user, records) =>
