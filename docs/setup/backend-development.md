@@ -74,6 +74,12 @@ supabase test db --local
 The reset erases the local development database and replays migrations. Preserve
 any local data you need first. Never add --linked or a hosted database URL.
 
+Then run the parallel-session sync tests (T12; needs `jq`, local stack only):
+
+```sh
+bash scripts/ci/check-sync-concurrency.sh
+```
+
 Add transactional pgTAP cases in supabase/tests as migrations are introduced.
 There are 16 ledger-invariant, 17 conversion and 54 atomic-sync assertions,
 87 in total. Full application schema acceptance cases remain incomplete. If no SQL cases are

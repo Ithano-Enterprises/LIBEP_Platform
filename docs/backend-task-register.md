@@ -248,7 +248,7 @@ Adds candidate machine-readable contract/fixtures, tests, atomic acknowledgement
 
 **Collaborators:** Benjamin
 
-**Evidence:** #44 SQL has all-or-nothing transaction, ID conflicts and per-device locks; 87 SQL assertions passed in existing CI.
+**Evidence:** 2026-12-11: scripts/ci/check-sync-concurrency.sh runs real parallel psql sessions on the local stack: (a) 4 concurrent identical batches and a cross-device same-ID race persist once; (b) conflicting contents give one 200 and one 409 id_conflict, no overwrite; (c) revocation-first, batch-first and 5 simultaneous races are all-or-nothing; (d) a resend after a lost ack, or racing the uncommitted original, returns already_present with stored rows unchanged. 29/29 checks, 3 consecutive runs, cleans up its own rows; wired into the Database workflow. Late catch after close is PENDING T03, so the task stays partial.
 
 **Required changes:** Add parallel-session collision/revocation and lost-ack tests; implement late-catch changes only after approval.
 

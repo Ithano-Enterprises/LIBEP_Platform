@@ -17,3 +17,13 @@ not verify an unimplemented sync endpoint or production table protection.
 `kg_conversion_test.sql` adds 17 assertions for exact decimal arithmetic, unknown
 inputs, rejected invalid factors and restricted direct execution. Fixtures are
 synthetic and do not establish a valid field conversion or reporting policy.
+
+`scripts/ci/check-sync-concurrency.sh` (T12) runs separate psql sessions against
+the local stack to prove concurrent same-ID batches persist once, conflicting
+contents yield one winner and a 409, revocation racing a batch is all-or-nothing,
+and a resend after a lost acknowledgement returns `already_present` without
+overwriting. pgTAP runs in one session, so it cannot show these races. The script
+uses per-run synthetic IDs and removes its own rows at exit with the local
+superuser, so later pgTAP runs start clean. Run it after `supabase db start`;
+CI runs it after the pgTAP step. Late catches after close are not covered
+(PENDING T03).
