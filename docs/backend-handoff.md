@@ -37,8 +37,8 @@ requests are denied until a reviewed dashboard integration approach exists.
 
 Benjamin can fix T17-T19 now (expected regression tests:
 [mobile defect checklist](review-checklists/mobile-defects.md)), then integrate
-T20-T21. The phone queue must treat 429 `rate_limited` like a retryable 503 and
-honour Retry-After. Nathan has a plant dashboard scaffold on
+T20-T21. The #40 queue already retries 429 `rate_limited` after
+Retry-After; keep that behaviour. Nathan has a plant dashboard scaffold on
 `feat/plant-dashboard-scaffold` and can build mocked receiving screens while
 T03/T14/T15 are resolved.
 Andrew completes contract and acknowledgement tests now, then policy-dependent

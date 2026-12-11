@@ -93,7 +93,7 @@ body read, validation and commit; a commit is never started after it passes. A d
 that fires during the commit cannot prove nothing was written, so it is reported as
 `sync_unavailable`. The 429 mechanism is implemented but disabled by default; it is
 per device and per function instance, and no limits are approved (PENDING T04).
-Benjamin: the mobile queue must treat 429 like a retryable 503 and honour Retry-After.
+Mobile #40 already retries 429 after Retry-After; keep it when T19 is fixed.
 Do not claim deployed auth, automatic credential recovery or browser support.
 
 ## Decision requests for independent review
