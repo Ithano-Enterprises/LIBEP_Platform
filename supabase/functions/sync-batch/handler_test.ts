@@ -256,3 +256,69 @@ Deno.test("malformed RPC failures become safe retryable errors without leaking p
     assert((await response.json()).error.code === "sync_unavailable");
   }
 });
+
+Deno.test("adapter-level malformed RPC envelopes return safe retryable 503 without acknowledgements", async () => {
+  // T16: exercise backend.ts and handler.ts together with fake PostgREST replies.
+  const results = fixture.records.map(({ data }) => ({ id: data.id, status: "inserted" }));
+  const replies: Response[] = [
+    new Response("not json", { status: 200 }),
+    Response.json(null),
+    Response.json([]),
+    Response.json({ status: "200", body: { contract_version: 1, results } }),
+    Response.json({ status: 200 }),
+    Response.json({ status: 201, body: { contract_version: 1, results } }),
+    Response.json({ status: 500, body: { contract_version: 1, error: { code: "internal" } } }),
+    Response.json({ status: 200, body: { contract_version: 1, results: results.slice(1) } }),
+    Response.json({ message: "secret_database_exception" }, { status: 500 }),
+  ];
+  for (const reply of replies) {
+    let call = 0;
+    const fake: typeof fetch = () =>
+      Promise.resolve(++call === 1 ? Response.json({ id: user }) : reply.clone());
+    const backend = createBackend("https://project.test", "server-secret", 1000, fake);
+    const { handler } = setup({ verifyUser: backend.verifyUser, commit: backend.commit });
+    const response = await handler(request());
+    const raw = await response.text();
+    const body = JSON.parse(raw);
+    assert(response.status === 503 && body.error.code === "sync_unavailable");
+    assert(body.error.retryable === true && body.error.record_id === null);
+    assert(!("results" in body) && !raw.includes("secret"));
+    assert(call === 2);
+  }
+});
+
+Deno.test("repeated input IDs with wrong acknowledgement multiplicity are not acknowledged", async () => {
+  const batch = structuredClone(fixture);
+  batch.records.push(structuredClone(batch.records[0]));
+  const ids = batch.records.map(({ data }) => data.id);
+  const wrong = [
+    ids.slice(0, -1), // the repeated submission is not acknowledged
+    [...ids.slice(0, -1), ids[1]], // right length, second record counted twice
+    [...ids, ids[0]], // over-acknowledged
+  ];
+  for (const acked of wrong) {
+    const body = { contract_version: 1, results: acked.map((id) => ({ id, status: "inserted" })) };
+    const { handler } = setup({ commit: () => Promise.resolve({ status: 200, body }) });
+    const response = await handler(request(batch));
+    const reply = await response.json();
+    assert(response.status === 503 && reply.error.retryable === true && !("results" in reply));
+  }
+});
+
+Deno.test("documented RPC failures keep their status; unknown RPC statuses become 503", async () => {
+  const error = { code: "id_conflict", retryable: false, record_id: null, field: null };
+  for (const status of [400, 403, 409, 422, 401, 413, 429, 500]) {
+    const { handler } = setup({
+      commit: () => Promise.resolve({ status, body: { contract_version: 1, error } }),
+    });
+    const response = await handler(request());
+    const reply = await response.json();
+    if ([400, 403, 409, 422].includes(status)) {
+      assert(response.status === status && reply.error.retryable === false);
+    } else {
+      assert(response.status === 503 && reply.error.code === "sync_unavailable");
+      assert(reply.error.retryable === true);
+    }
+    assert(!("results" in reply));
+  }
+});

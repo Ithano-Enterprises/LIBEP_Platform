@@ -13,7 +13,8 @@
     "Not implemented",
     "Blocked by product decisions",
     "Requires cloud access to verify",
-    "Awaiting verification"
+    "Awaiting verification",
+    "Awaiting independent review"
   ],
   "tasks": [
     {
@@ -247,9 +248,9 @@
       "priority": "P1",
       "owner": "Andrew",
       "collaborators": "",
-      "status": "Partially implemented",
+      "status": "Awaiting independent review",
       "title": "Guard durable acknowledgement replies",
-      "evidence": "This increment: commit_reply.ts validates RPC response before HTTP success.",
+      "evidence": "2026-12-11: guard reviewed against the SQL reply shapes; no defect found. Added sync-batch/commit_reply_test.ts (4 focused tests) and 3 handler/adapter tests: repeated-ID multiplicity, foreign IDs, unknown RPC statuses, malformed entries/envelopes, all 503 retryable with no acknowledgements; reordered results and canonical UUID case still accepted. Each of 4 guard mutations fails 2+ tests. Full suite 108/108 Deno, 87/87 pgTAP. Needs an independent reviewer.",
       "required_changes": "Reject incomplete, foreign, duplicate-count or malformed acknowledgements; preserve legitimate repeated IDs and canonical UUID casing.",
       "files": "supabase/functions/sync-batch/commit_reply.ts; handler.ts; handler_test.ts",
       "dependencies": "Independent of product decisions",

@@ -316,11 +316,11 @@ Adds candidate machine-readable contract/fixtures, tests, atomic acknowledgement
 
 ## T16 - Guard durable acknowledgement replies
 
-**Owner:** Andrew | **Phase:** 3 | **Priority:** P1 | **Status:** Partially implemented
+**Owner:** Andrew | **Phase:** 3 | **Priority:** P1 | **Status:** Awaiting independent review
 
 **Collaborators:** None required for implementation; independent reviewer required.
 
-**Evidence:** This increment: commit_reply.ts validates RPC response before HTTP success.
+**Evidence:** 2026-12-11: guard reviewed against the SQL reply shapes; no defect found. Added sync-batch/commit_reply_test.ts (4 focused tests) and 3 handler/adapter tests: repeated-ID multiplicity, foreign IDs, unknown RPC statuses, malformed entries/envelopes, all 503 retryable with no acknowledgements; reordered results and canonical UUID case still accepted. Each of 4 guard mutations fails 2+ tests. Full suite 108/108 Deno, 87/87 pgTAP. Needs an independent reviewer.
 
 **Required changes:** Reject incomplete, foreign, duplicate-count or malformed acknowledgements; preserve legitimate repeated IDs and canonical UUID casing.
 
