@@ -304,3 +304,29 @@ describe('device feed', () => {
     expect(await repo.getSyncState(c1.id)).toBe('sent');
   });
 });
+
+describe('effective sync state at queue level (T17)', () => {
+  it('original acked, correction pending: the correction is sent next, and only then the entry shows sent', async () => {
+    const ctx = await openTestRepo();
+    await seedDevReference(ctx.db);
+    const start = await ctx.repo.startTrip({ crewDeparted: 4, departureAt: ctx.deps.clock.now() });
+    const c = await ctx.repo.logCatch({ speciesId: speciesId('tewa'), quantity: 15, gps: null });
+    const mock = createMockTransport(['ok', 'offline']); // then ok
+    const queue = ctx.repo.syncQueue(mock.transport);
+    const entry = async () => (await ctx.repo.listTripEntries(start.trip_id)).find((e) => e.id === c.id)!;
+
+    expect(await queue.runOnce()).toMatchObject({ kind: 'sent', acked: 2 });
+    expect((await entry()).sync_state).toBe('sent');
+
+    const fix = await ctx.repo.correctCatch({ catchId: c.id, previousCorrectionId: null, quantity: 16 });
+    expect(await entry()).toMatchObject({ quantity: 16, sync_state: 'on_device' });
+    expect((await queue.pending()).map((q) => q.record.id)).toEqual([fix.id]);
+
+    expect(await queue.runOnce()).toMatchObject({ kind: 'retry' }); // connection lost
+    expect((await entry()).sync_state).toBe('waiting');
+
+    expect(await queue.runOnce()).toEqual({ kind: 'sent', acked: 1, unacked: 0 });
+    expect(mock.batches.slice(1).map((b) => b.records.map((r) => r.data.id))).toEqual([[fix.id], [fix.id]]);
+    expect(await entry()).toMatchObject({ quantity: 16, sync_state: 'sent' });
+  });
+});
