@@ -232,6 +232,17 @@ describe('sending', () => {
     expect(await queue.pending()).toHaveLength(5);
   });
 
+  it('an error marked not retryable waits for a fix like 401; a retryable 5xx still retries', async () => {
+    const err = (retryable: boolean): MockStep => ({
+      status: 503,
+      body: { contract_version: 1, error: { code: 'sync_not_enabled', retryable, record_id: null, field: null } },
+    });
+    const { repo, queue, ids } = await run([err(false), err(true)]);
+    expect(await queue.runOnce()).toEqual({ kind: 'blocked', status: 503, code: 'sync_not_enabled' });
+    expect(await queue.runOnce()).toEqual({ kind: 'retry', afterMs: backoffMs(2), reason: 'http_503' });
+    expect(await states(repo, ids)).toEqual(Array(5).fill('waiting'));
+  });
+
   it('respects the batch size', async () => {
     const { queue, mock } = await run([], 2);
     await queue.runOnce();

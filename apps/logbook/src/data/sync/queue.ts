@@ -15,6 +15,7 @@ import type { SyncResult, Transport } from './transport';
 // - 413 → split the batch without changing record IDs
 // - 409 / 422 naming a record → hold that record for resolution
 // - 400 / 401 / 403 → keep the queue, needs a fix outside the app
+// - any error marked retryable: false (e.g. 503 sync_not_enabled) → as 400
 
 /** [TO CONFIRM: batch row limit] */
 export const MAX_BATCH = 50;
@@ -146,6 +147,11 @@ export function createSyncQueue(
         await note([record_id], 'UPDATE sync_state SET last_error = ? WHERE record_id = ?', [code]);
       }
       return { kind: 'held', recordId: record_id, code };
+    }
+
+    if (res.body?.error?.retryable === false) {
+      // Waits for configuration to recover, not for time to pass.
+      return { kind: 'blocked', status: res.status, code: res.body.error.code };
     }
 
     if (res.status >= 500) {
