@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Entry } from '../../data/types';
 import { radius } from '../../theme/tokens';
-import { formatQuantity, formatTime } from '../../ui/format';
+import { formatPlantWeight, formatQuantity, formatTime } from '../../ui/format';
 import { Icon } from '../../ui/Icon';
 import { HoldBox } from '../../ui/HoldBox';
 import { useFontSet, useStrings, useTheme, useUnit } from '../../ui/preferences';
@@ -52,7 +52,7 @@ export function EntryRow({
           </View>
           <View style={styles.figure}>
             <Text style={[styles.weight, f.monoSemiBold, { color: c.text }]}>
-              {formatQuantity(weighed ? entry.plant_weight_kg! : entry.quantity, unit)}
+              {weighed ? formatPlantWeight(entry.plant_weight_kg!, unit) : formatQuantity(entry.quantity, unit)}
             </Text>
             <Text style={[styles.unit, f.mono, { color: c.dim }]}>{unit}</Text>
             <View style={styles.tiers}>

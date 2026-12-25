@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { CatchHistory, DeviceProfile, Entry } from '../../data/types';
 import { radius } from '../../theme/tokens';
-import { formatQuantity, formatSigned, formatTime } from '../../ui/format';
+import { formatPlantDifference, formatPlantWeight, formatQuantity, formatTime } from '../../ui/format';
 import { HoldBox } from '../../ui/HoldBox';
 import { Icon } from '../../ui/Icon';
 import { PlaceholderTag } from '../../ui/PlaceholderTag';
@@ -128,7 +128,7 @@ export function EntryDetail({
           {w != null ? (
             <View style={styles.fig}>
               <Text testID="detail-actual" style={[styles.figValue, f.monoSemiBold, { color: c.text }]}>
-                {formatQuantity(w, unit)}
+                {formatPlantWeight(w, unit)}
               </Text>
               <Text style={[styles.figUnit, f.mono, { color: c.dim }]}>{unit}</Text>
               <TierChip tier="W" size={22} />
@@ -147,7 +147,7 @@ export function EntryDetail({
               <Text style={[styles.lineText, f.sans, { color: c.dim }]}>{t.diffL}</Text>
               <View style={[styles.fig, styles.diffFig]}>
                 <Text testID="detail-diff" style={[styles.diffValue, f.monoSemiBold, { color: c.text }]}>
-                  {formatSigned(w - entry.quantity, unit)}
+                  {formatPlantDifference(w - entry.quantity, unit)}
                 </Text>
                 <Text style={[styles.diffUnit, f.mono, { color: c.dim }]}>{unit}</Text>
               </View>

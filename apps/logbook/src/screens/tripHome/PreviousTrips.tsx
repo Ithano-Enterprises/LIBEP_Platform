@@ -3,7 +3,14 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { ClosedTrip, Entry } from '../../data/types';
 import { radius, touchTarget } from '../../theme/tokens';
-import { formatQuantity, formatSigned, formatTime, formatTripDate, sumKg } from '../../ui/format';
+import {
+  formatPlantDifference,
+  formatPlantWeight,
+  formatQuantity,
+  formatTime,
+  formatTripDate,
+  sumKg,
+} from '../../ui/format';
 import { Icon } from '../../ui/Icon';
 import { useFontSet, usePreferences, useStrings, useTheme, useUnit } from '../../ui/preferences';
 import { TierChip } from '../../ui/TierChip';
@@ -135,7 +142,7 @@ function PrevEntry({
   const w = entry.plant_weight_kg;
   const meta =
     w != null
-      ? `${formatTime(entry.recorded_at)} · ${t.est} ${formatQuantity(entry.quantity, unit)} · ${formatSigned(w - entry.quantity, unit)}`
+      ? `${formatTime(entry.recorded_at)} · ${t.est} ${formatQuantity(entry.quantity, unit)} · ${formatPlantDifference(w - entry.quantity, unit)}`
       : formatTime(entry.recorded_at);
   return (
     <Pressable
@@ -154,7 +161,7 @@ function PrevEntry({
           {entry.hold_code ? <HoldBox code={entry.hold_code} /> : null}
         </View>
         <View style={styles.figure}>
-          <Text style={[styles.total, f.monoSemiBold, { color: c.text }]}>{formatQuantity(w ?? entry.quantity, unit)}</Text>
+          <Text style={[styles.total, f.monoSemiBold, { color: c.text }]}>{w != null ? formatPlantWeight(w, unit) : formatQuantity(entry.quantity, unit)}</Text>
           <Text style={[styles.unit, f.mono, { color: c.dim }]}>{unit}</Text>
           <TierChip tier="S" />
           {w != null ? <TierChip tier="W" /> : null}

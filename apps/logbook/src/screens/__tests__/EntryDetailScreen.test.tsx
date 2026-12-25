@@ -146,6 +146,40 @@ describe('EntryDetailScreen', () => {
     expect(h.corrections[0]).toMatchObject({ species_id: null, species_local_name: 'Pweza Mdogo', quantity: 20 });
   });
 
+  describe('plant weight precision (T18)', () => {
+    async function weighed(unit: 't' | 'kg') {
+      const ctx = await openTestRepo();
+      await seedDevReference(ctx.db);
+      const trip = await ctx.repo.startTrip({ crewDeparted: 4, departureAt: ctx.deps.clock.now() });
+      const c = await ctx.repo.logCatch({ speciesId: speciesId('tewa'), quantity: 15, gps: null });
+      await ctx.repo.applyPlantWeighing({
+        id: 'w-t18',
+        trip_id: trip.trip_id,
+        species_id: c.species_id!,
+        catch_id: c.id,
+        weight: 15.4,
+        unit: 'kg',
+        weighed_at: ctx.deps.clock.now().toISOString(),
+      });
+      renderDetail(ctx.repo, c.id, 'en', unit);
+      await screen.findByTestId('detail-species');
+    }
+
+    it('captain 15 kg, plant 15.4 kg shows 15.4 and +0.4 in kg', async () => {
+      await weighed('kg');
+      expect(screen.getByTestId('detail-estimate')).toHaveTextContent('15');
+      expect(screen.getByTestId('detail-actual')).toHaveTextContent(/^15\.4$/); // was 15
+      expect(screen.getByTestId('detail-diff')).toHaveTextContent(/^\+0\.4$/); // was ±0
+    });
+
+    it('the same entry in t shows 0.0154 and +0.0004', async () => {
+      await weighed('t');
+      expect(screen.getByTestId('detail-estimate')).toHaveTextContent('0.015');
+      expect(screen.getByTestId('detail-actual')).toHaveTextContent(/^0\.0154$/); // was 0.015
+      expect(screen.getByTestId('detail-diff')).toHaveTextContent(/^\+0\.0004$/); // was ±0
+    });
+  });
+
   it('a weighed entry shows W and the difference, and corrections are closed', async () => {
     const ctx = await openTestRepo();
     await seedDevFixtures(ctx.db, ctx.deps);

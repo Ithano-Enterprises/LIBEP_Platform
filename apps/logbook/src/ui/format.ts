@@ -16,14 +16,35 @@ export function sumKg(values: number[]): number {
   return Math.round(values.reduce((a, v) => a + v * 1000, 0)) / 1000;
 }
 
+/** Drops float noise (15.4 − 15 = 0.40000000000000036) without rounding real digits. */
+const clean = (n: number) => Number(n.toPrecision(12));
+
+/** Plain decimal, no exponent, no trailing zeros. */
+function decimal(n: number): string {
+  const s = String(clean(n));
+  return s.includes('e') ? n.toFixed(12).replace(/\.?0+$/, '') : s;
+}
+
 /**
- * Signed difference of two kg figures, in the chosen unit (design style):
- * e.g. "+0.2", "−0.3", "±0" in t, or "+200", "−300" in kg.
+ * A plant weight stored in kg, shown in the chosen unit with every decimal
+ * the stored value has (15.4 kg -> 15.4 kg or 0.0154 t). Never rounded to
+ * whole kg like a captain estimate. [TO CONFIRM: plant scale precision]
  */
-export function formatSigned(kg: number, unit: 't' | 'kg'): string {
-  const d = Math.round(kg);
+export function formatPlantWeight(kg: number, unit: 't' | 'kg'): string {
+  if (unit === 't') return decimal(kg / 1000);
+  const [int, frac] = decimal(kg).split('.');
+  return `${Number(int).toLocaleString('en-US')}${frac ? `.${frac}` : ''}`;
+}
+
+/**
+ * Signed plant-minus-estimate difference in kg, in the chosen unit (design
+ * style): e.g. "+0.4", "−300" in kg, "+0.0004", "−0.3" in t. The sign comes
+ * from the unrounded value; only exactly zero shows "±0".
+ */
+export function formatPlantDifference(kg: number, unit: 't' | 'kg'): string {
+  const d = clean(kg);
   const sign = d > 0 ? '+' : d < 0 ? '−' : '±';
-  return `${sign}${formatQuantity(Math.abs(d), unit)}`;
+  return `${sign}${formatPlantWeight(Math.abs(d), unit)}`;
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
