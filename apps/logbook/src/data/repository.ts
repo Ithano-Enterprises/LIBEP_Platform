@@ -459,11 +459,11 @@ export function createRepository(db: SqlDb, deps: RepoDeps) {
     return db.getAllAsync<GroundsCatch>(
       `SELECT e.id, e.trip_id, e.species_id, e.species_local_name, e.hold_code, e.quantity,
               e.latitude, e.longitude, e.recorded_at,
-              coalesce(s.state, 'on_device') AS sync_state,
+              ${EFFECTIVE_SYNC_STATE} AS sync_state,
               c.arrival_at AS trip_closed_at,
               CASE p.unit WHEN 't' THEN p.weight * 1000.0 ELSE p.weight END AS plant_weight_kg
          FROM v_catches_effective e
-         LEFT JOIN sync_state s ON s.record_id = e.id
+         ${SYNC_JOINS}
          LEFT JOIN trip_closes c ON c.trip_id = e.trip_id
          LEFT JOIN plant_weighings p ON p.catch_id = e.id
         WHERE e.captain_id = (${LINKED_CAPTAIN})

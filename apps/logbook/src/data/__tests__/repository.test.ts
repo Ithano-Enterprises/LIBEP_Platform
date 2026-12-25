@@ -576,6 +576,19 @@ describe('my grounds privacy', () => {
   });
 });
 
+describe('my grounds sync state (T17)', () => {
+  it('an acknowledged catch with an unsent correction shows the correction as not sent', async () => {
+    const { repo, db } = await seeded();
+    const c = await repo.logCatch({ speciesId: speciesId('tewa'), quantity: 15, gps: null });
+    await db.runAsync("UPDATE sync_state SET state = 'sent' WHERE record_id = ?", [c.id]);
+    const fix = await repo.correctCatch({ catchId: c.id, previousCorrectionId: null, quantity: 16 });
+    const spot = async () => (await repo.listGroundsCatches()).find((g) => g.id === c.id)!;
+    expect(await spot()).toMatchObject({ quantity: 16, sync_state: 'on_device' });
+    await db.runAsync("UPDATE sync_state SET state = 'sent' WHERE record_id = ?", [fix.id]);
+    expect((await spot()).sync_state).toBe('sent');
+  });
+});
+
 describe('catch history', () => {
   it('returns the original and its corrections in chain order', async () => {
     const { repo, deps } = await seeded();
