@@ -66,6 +66,20 @@ export function makeShortRef(id: string, seq: number): string {
   return `${id.replace(/-/g, '').slice(0, 4).toUpperCase()}-${String(seq).padStart(3, '0')}`;
 }
 
+// Sync state of a catch as shown, over v_catches_effective e: the original
+// catch (os) and its head correction (hs). An unsent correction always shows
+// as not sent. The server's review flag is keyed by catch_id, so it is read
+// from the original. Otherwise the head correction's state wins.
+const SYNC_JOINS = `LEFT JOIN sync_state os ON os.record_id = e.id
+         LEFT JOIN sync_state hs ON hs.record_id = e.head_correction_id`;
+const EFFECTIVE_SYNC_STATE = `CASE
+           WHEN e.head_correction_id IS NOT NULL AND coalesce(hs.state, 'on_device') IN ('on_device', 'waiting')
+             THEN coalesce(hs.state, 'on_device')
+           WHEN os.state = 'being_checked' THEN 'being_checked'
+           WHEN e.head_correction_id IS NOT NULL THEN coalesce(hs.state, 'on_device')
+           ELSE coalesce(os.state, 'on_device')
+         END`;
+
 export function createRepository(db: SqlDb, deps: RepoDeps) {
   async function base(): Promise<RecordBase> {
     const profile = await db.getFirstAsync<{ device_id: string }>(
@@ -362,9 +376,9 @@ export function createRepository(db: SqlDb, deps: RepoDeps) {
 
   async function listTripEntries(tripId: string): Promise<Entry[]> {
     return db.getAllAsync<Entry>(
-      `SELECT e.*, coalesce(s.state, 'on_device') AS sync_state
+      `SELECT e.*, ${EFFECTIVE_SYNC_STATE} AS sync_state
          FROM v_catches_effective e
-         LEFT JOIN sync_state s ON s.record_id = e.id
+         ${SYNC_JOINS}
         WHERE e.trip_id = ?
         ORDER BY e.recorded_at DESC`,
       [tripId],

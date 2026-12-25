@@ -285,6 +285,76 @@ describe('corrections', () => {
   });
 });
 
+describe('effective sync state follows the effective correction (T17)', () => {
+  const setState = (db: Awaited<ReturnType<typeof seeded>>['db'], id: string, state: string) =>
+    db.runAsync('UPDATE sync_state SET state = ? WHERE record_id = ?', [state, id]);
+
+  async function corrected() {
+    const ctx = await seeded();
+    const trip = (await ctx.repo.getOpenTrip())!;
+    const c = await ctx.repo.logCatch({ speciesId: speciesId('tewa'), quantity: 15, gps: null });
+    // Simulate the server acknowledging the original catch.
+    await setState(ctx.db, c.id, 'sent');
+    const fix = await ctx.repo.correctCatch({ catchId: c.id, previousCorrectionId: null, quantity: 16 });
+    const entry = async () =>
+      (await ctx.repo.listTripEntries(trip.trip_id)).find((e) => e.id === c.id)!;
+    return { ...ctx, c, fix, entry };
+  }
+
+  it('original sent + new correction unsent shows the correction as not sent', async () => {
+    const { repo, fix, entry } = await corrected();
+    const e = await entry();
+    expect(e.quantity).toBe(16); // effective value
+    expect(e.sync_state).not.toBe('sent'); // was 'sent' on bf9f726
+    expect(e.sync_state).toBe(await repo.getSyncState(fix.id)); // follows the correction
+  });
+
+  it('acknowledging the correction then shows sent', async () => {
+    const { db, fix, entry } = await corrected();
+    await setState(db, fix.id, 'sent');
+    const e = await entry();
+    expect(e.sync_state).toBe('sent');
+    expect(e.quantity).toBe(16);
+  });
+
+  it('second unsent correction on an acknowledged first correction is not sent', async () => {
+    const { db, repo, c, fix, entry } = await corrected();
+    await setState(db, fix.id, 'sent');
+    const fix2 = await repo.correctCatch({ catchId: c.id, previousCorrectionId: fix.id, quantity: 17 });
+    const e = await entry();
+    expect(e.quantity).toBe(17);
+    expect(e.sync_state).not.toBe('sent');
+    expect(e.sync_state).toBe(await repo.getSyncState(fix2.id));
+  });
+
+  it('uncorrected catches keep their own state', async () => {
+    const { db, repo } = await seeded();
+    const trip = (await repo.getOpenTrip())!;
+    const c = await repo.logCatch({ speciesId: speciesId('tewa'), quantity: 15, gps: null });
+    const own = async () => (await repo.listTripEntries(trip.trip_id)).find((e) => e.id === c.id)!.sync_state;
+    expect(await own()).toBe('on_device');
+    for (const s of ['waiting', 'sent', 'being_checked']) {
+      await setState(db, c.id, s);
+      expect(await own()).toBe(s);
+    }
+  });
+
+  // The review flag comes from the device feed by catch_id, so it is read
+  // from the original catch, unless a correction is still unsent.
+  it('original being_checked + acknowledged correction shows being_checked', async () => {
+    const { db, c, fix, entry } = await corrected();
+    await setState(db, fix.id, 'sent');
+    await setState(db, c.id, 'being_checked');
+    expect((await entry()).sync_state).toBe('being_checked');
+  });
+
+  it('original being_checked + unsent correction shows not sent', async () => {
+    const { db, c, entry } = await corrected();
+    await setState(db, c.id, 'being_checked');
+    expect((await entry()).sync_state).toBe('on_device');
+  });
+});
+
 describe('writes are atomic', () => {
   it('a failed write leaves neither the record nor its sync row', async () => {
     const { db, repo } = await seeded();
