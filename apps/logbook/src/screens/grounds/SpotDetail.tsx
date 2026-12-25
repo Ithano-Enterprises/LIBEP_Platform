@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { monthNames } from '../../i18n/strings';
 import { radius } from '../../theme/tokens';
-import { formatQuantity, formatTime } from '../../ui/format';
+import { formatPlantWeight, formatQuantity, formatTime } from '../../ui/format';
 import { HoldBox } from '../../ui/HoldBox';
 import { Icon } from '../../ui/Icon';
 import { PlaceholderTag } from '../../ui/PlaceholderTag';
@@ -82,7 +82,7 @@ export function SpotDetail({
         <View testID="spot-plant" style={styles.inline}>
           <Icon name="check" size={18} strokeWidth={2} color={c.ok} />
           <Text style={[styles.plant, f.sansMedium, { color: c.ok }]}>{t.plantPre}</Text>
-          <Text style={[styles.plantValue, f.monoSemiBold, { color: c.ok }]}>{formatQuantity(spot.plantKg, unit)} {unit}</Text>
+          <Text style={[styles.plantValue, f.monoSemiBold, { color: c.ok }]}>{formatPlantWeight(spot.plantKg, unit)} {unit}</Text>
           <TierChip tier="W" />
           <Text style={[styles.plant, f.sansMedium, { color: c.ok }]}>
             {t.plantPost.replace('{a}', String(spot.plantTrips)).replace('{b}', String(spot.trips))}

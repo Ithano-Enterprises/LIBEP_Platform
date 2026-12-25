@@ -5,13 +5,21 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { LogbookProvider } from '../../data/LogbookProvider';
 import type { Repository } from '../../data/repository';
 import { devSpecies } from '../../dev/fixtures/reference';
-import { seedDevFixtures } from '../../dev/fixtures/seed';
+import { seedDevFixtures, seedDevReference } from '../../dev/fixtures/seed';
 import { openTestRepo } from '../../test/sqlite';
 import { setWindow, TABLET } from '../../test/window';
-import { formatQuantity } from '../../ui/format';
+import { formatPlantWeight, formatQuantity } from '../../ui/format';
 import { PreferencesProvider } from '../../ui/preferences';
 import { AppScreens } from '../AppScreens';
-import { buildGrounds, DEFAULT_FILTERS, formatCoord, rankSpots, spotOfCatch, type Spot } from '../grounds/model';
+import {
+  buildGrounds,
+  DEFAULT_FILTERS,
+  formatCoord,
+  MIN_TRIPS,
+  rankSpots,
+  spotOfCatch,
+  type Spot,
+} from '../grounds/model';
 import { GroundsScreen, mapPaneWidth } from '../GroundsScreen';
 
 jest.mock('expo-network', () => ({
@@ -53,6 +61,48 @@ function renderGrounds(repo: Repository, now: Date, focusCatchId: string | null 
 }
 
 describe('S5.2 spot detail and S5.4 entries (phone)', () => {
+  it('the W line keeps plant weight decimals: 15.4 kg, not 15 (T18)', async () => {
+    const ctx = await openTestRepo();
+    await seedDevReference(ctx.db);
+    // Enough trips for the map, one spot; only the last catch is weighed.
+    for (let i = 0; i < MIN_TRIPS; i++) {
+      const trip = await ctx.repo.startTrip({ crewDeparted: 4, departureAt: ctx.deps.clock.now() });
+      ctx.deps.tick(60_000);
+      const c = await ctx.repo.logCatch({
+        speciesId: kibua,
+        quantity: 15,
+        gps: { latitude: -2.27, longitude: 40.93, gps_accuracy_m: 15 },
+      });
+      if (i === MIN_TRIPS - 1) {
+        await ctx.repo.applyPlantWeighing({
+          id: 'w-t18',
+          trip_id: trip.trip_id,
+          species_id: kibua,
+          catch_id: c.id,
+          weight: 15.4,
+          unit: 'kg',
+          weighed_at: ctx.deps.clock.now().toISOString(),
+        });
+      }
+      ctx.deps.tick(60_000);
+      await ctx.repo.closeTrip({
+        tripId: trip.trip_id,
+        arrivalAt: ctx.deps.clock.now(),
+        crewReturned: 4,
+        landingSiteId: (await ctx.repo.getLandingSites())[0].id,
+        distanceKm: null,
+      });
+      ctx.deps.tick(60_000);
+    }
+    const now = ctx.deps.clock.now();
+    const spot = buildGrounds(await ctx.repo.listGroundsCatches(), { now, ...DEFAULT_FILTERS }).spots[0];
+    expect(spot.plantKg).toBe(15.4);
+    renderGrounds(ctx.repo, now);
+    fireEvent.press(await screen.findByTestId('grounds-expand'));
+    fireEvent.press(screen.getByTestId(`spot-${spot.key}`));
+    expect(await screen.findByTestId('spot-plant')).toHaveTextContent(/15\.4 kgW/); // was 15 kg
+  });
+
   it('spot tiles and the W line follow the unit preference: t when the captain chose t', async () => {
     const { repo, now, grounds } = await setup();
     await repo.setPreference('unit', 't');
@@ -62,7 +112,7 @@ describe('S5.2 spot detail and S5.4 entries (phone)', () => {
     fireEvent.press(screen.getByTestId(`spot-${weighed.key}`));
     expect(await screen.findByTestId('spot-detail')).toBeTruthy();
     expect(screen.getByTestId('tile-total')).toHaveTextContent(new RegExp(`${formatQuantity(weighed.kg, 't')}t`));
-    expect(screen.getByTestId('spot-plant')).toHaveTextContent(new RegExp(`${formatQuantity(weighed.plantKg!, 't')} tW`));
+    expect(screen.getByTestId('spot-plant')).toHaveTextContent(new RegExp(`${formatPlantWeight(weighed.plantKg!, 't')} tW`));
   });
 
   it('a spot with plant weights: tiles, W line, species bars, last fished, then my entries', async () => {
@@ -77,7 +127,7 @@ describe('S5.2 spot detail and S5.4 entries (phone)', () => {
     expect(screen.getByTestId('tile-trips')).toHaveTextContent(new RegExp(`Safari${weighed.trips}safari zilizogusa`));
     expect(screen.getByTestId('tile-total')).toHaveTextContent(new RegExp(`${formatQuantity(weighed.kg, 'kg')}kg`));
     expect(screen.getByTestId('spot-plant')).toHaveTextContent(
-      new RegExp(`Kiwanda kilipima:${formatQuantity(weighed.plantKg!, 'kg')} kgW\\(safari ${weighed.plantTrips} kati ya ${weighed.trips}\\)`),
+      new RegExp(`Kiwanda kilipima:${formatPlantWeight(weighed.plantKg!, 'kg')} kgW\\(safari ${weighed.plantTrips} kati ya ${weighed.trips}\\)`),
     );
     for (const s of weighed.bySpecies) expect(screen.getByTestId(`bar-${s.name}`)).toBeTruthy();
     expect(screen.getByText('Makadirio yako (S). Uzito wa kiwanda (W) unaonekana safari ikifungwa.')).toBeTruthy();
